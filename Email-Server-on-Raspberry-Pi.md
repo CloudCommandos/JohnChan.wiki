@@ -1,4 +1,5 @@
-Welcome to the JohnChan wiki!
+### Welcome to John Chan's journey in figuring out how to set up an email server on a Raspberry Pi!
+
 
 # 04-09-2018
 Used raspi-config to set up keyboard layout for Raspberry Pi.
@@ -9,3 +10,12 @@ Set up wlan0 as dhcp with ssid and password inside “/etc/network/interfaces”
 ## Set up Raspberry Pi Ethernet Connection:
 Set up eth0 as static with ip address and netmask inside “/etc/network/interfaces”.
 
+## Attempt to Set up Email Server using Citadel
+Do not install citadel-suite and pick apache2 as server if apache2 is not set up yet! Otherwise it will cause the setup process to hang.
+running 
+```
+dpkg --configure -a
+```
+does not solve the problem.
+Unable to use apt-get because dpkg must be fixed first.
+Restoring of system is deemed necessary.
