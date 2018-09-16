@@ -23,7 +23,9 @@ Restoring of system is deemed necessary.
 # 05-09-2018
 Reformatted Raspberry Pi memory card to solve the citadel-suite installation issue. 
 Set up Wireless and Ethernet connections again.
-Set up Email Server using Postfix and Dovecot following the tutorial on https://samhobbs.co.uk/raspberry-pi-email-server
+Set up Email Server using Postfix and Dovecot following the tutorial on https://samhobbs.co.uk/raspberry-pi-email-server.
+Postfix is an open source mail transfer agent (MTA) for email sending and receiving.
+Dovecot is an open source IMAP/POP3 server.
 Stuck at setting Router Port Forwarding because there is no router available for experimentation.
 
 # 16-09-2018
