@@ -28,3 +28,4 @@ Stuck at setting Router Port Forwarding because there is no router available for
 
 # 16-09-2018
 Home router set to port forward ports 25, 993, and 465 to Raspberry Pi's wlan dynamic IP as a temporary set up.
+decided to flash Raspberry Pi again but with "raspbian-stretch" this time (previously was raspbian-stretch-lite) because online tutorial for setting up Thunderbird requires GUI.
