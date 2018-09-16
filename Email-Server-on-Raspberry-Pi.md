@@ -26,5 +26,5 @@ Set up Wireless and Ethernet connections again.
 Set up Email Server using Postfix and Dovecot following the tutorial on https://samhobbs.co.uk/raspberry-pi-email-server
 Stuck at setting Router Port Forwarding because there is no router available for experimentation.
 
-# 07-09-2018
-
+# 16-09-2018
+Home router set to port forward ports 25, 993, and 465 to Raspberry Pi's wlan dynamic IP as a temporary set up.
