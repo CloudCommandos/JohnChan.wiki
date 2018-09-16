@@ -34,3 +34,6 @@ Found new online resources for setting up email server:
 2. https://www.digitalocean.com/community/tutorials/how-to-set-up-a-postfix-e-mail-server-with-dovecot
 
 Found out that Raspberry Pi can't send out emails when connected to router. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine with TLS.
+
+# Current Status
+Only outgoing email can be succesfully sent. Still working on receiving incoming email. After which will set up Thunderbird as mail client.
