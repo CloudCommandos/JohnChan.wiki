@@ -29,4 +29,8 @@ Dovecot is an open source IMAP/POP3 server.
 Stuck at setting Router Port Forwarding because there is no router available for experimentation.
 
 # 16-09-2018
-Found new online resource for setting up email server https://habilisbest.com/raspberry-pi-as-personal-email-server.
+Found new online resources for setting up email server: 
+1. https://habilisbest.com/raspberry-pi-as-personal-email-server.
+2. https://www.digitalocean.com/community/tutorials/how-to-set-up-a-postfix-e-mail-server-with-dovecot
+
+Found out that Raspberry Pi can't send out emails when connected to router. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine.
