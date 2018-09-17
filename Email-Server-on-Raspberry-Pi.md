@@ -23,6 +23,7 @@ Restoring of system is deemed necessary.
 # 05-09-2018
 Reformatted Raspberry Pi memory card to solve the citadel-suite installation issue. 
 Set up Wireless and Ethernet connections again.
+## Attempt to Set up Email Server using Postfix and Dovecot
 Set up Email Server using Postfix and Dovecot following the tutorial on https://samhobbs.co.uk/raspberry-pi-email-server.
 Postfix is an open source mail transfer agent (MTA) for email sending and receiving.
 Dovecot is an open source IMAP/POP3 server.
@@ -33,7 +34,7 @@ Found new online resources for setting up email server:
 1. https://habilisbest.com/raspberry-pi-as-personal-email-server.
 2. https://www.digitalocean.com/community/tutorials/how-to-set-up-a-postfix-e-mail-server-with-dovecot
 
-Found out that Raspberry Pi can't send out emails when connected to router. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine with TLS.
+Found out that Raspberry Pi can't send out emails when connected to router at home. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine with TLS.
 
 # Current Status
 Only outgoing email can be succesfully sent. Still working on receiving incoming email. After which will set up Thunderbird as mail client.
