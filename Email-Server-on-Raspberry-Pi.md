@@ -36,5 +36,11 @@ Found new online resources for setting up email server:
 
 Found out that Raspberry Pi can't send out emails when connected to router at home. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine with TLS.
 
+# 22-09-2018
+Decided to set up squirrelmail anyway.
+```
+wget -qO- https://netix.dl.sourceforge.net/project/squirrelmail/stable/1.4.22/squirrelmail-webmail-1.4.22.tar.gz | tar xz -C /var/www/html/sqmail --strip-components 1 && chown -R www-data /var/www/html/sqmail
+```
+
 # Current Status
 Only outgoing email can be succesfully sent. Still working on receiving incoming email. After which will set up Thunderbird as mail client.
