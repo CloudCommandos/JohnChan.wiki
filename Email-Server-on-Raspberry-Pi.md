@@ -50,6 +50,6 @@ Also create directories "/var/local/squirrelmail/data/" and "/var/local/squirrel
 Port forwarding is configured on router for port 80 so that apache server of Raspberry Pi is accessible by the public through www.commandocloudlet.com. Squirrelmail is accessible at http://commandocloudlet.com/sqmail.
 
 # Current Status
-Only outgoing email can be succesfully sent. Still working on receiving incoming email. 
-Followed Young Ee's wiki (21-09-2018) but to no avail. (24-09-2018: Pending re-evaluation due to syntax error)
-Squirrel mail is set up and accessible through public domain www.commandocloudlet.com.
+Only outgoing email can be succesfully sent with mobile hotspot. Still working on sending and receiving email via router connection. 
+Followed Young Ee's wiki (21-09-2018) but to no avail.
+Squirrel mail is set up and accessible through public domain http://commandocloudlet.com/sqmail.
