@@ -37,7 +37,7 @@ Found new online resources for setting up email server:
 Found out that Raspberry Pi can't send out emails when connected to router at home. Emails can be sent out when connected to internet via mobile hotspot. Suspect that router is blocking outgoing mails on port 25. Online resources suggest that port 587 should work fine with TLS.
 
 # 21-09-2018
-Followed Young Ee's wiki (https://github.com/CloudCommandos/Raspclouds/wiki/Email-Server-on-Raspberry-Pi) but still can't receive emails.
+Followed Young Ee's wiki (https://github.com/CloudCommandos/Raspclouds/wiki/Email-Server-on-Raspberry-Pi) up till "Installing Dovecot" section, but still can't receive emails.
 
 # 22-09-2018
 Decided to set up squirrelmail anyway.
@@ -49,5 +49,5 @@ Port forwarding is configured on router for port 80 so that apache server of Ras
 
 # Current Status
 Only outgoing email can be succesfully sent. Still working on receiving incoming email. 
-Followed Young Ee's wiki but to no avail.
-Squirrel mail is set up.
+Followed Young Ee's wiki (21-09-2018) but to no avail.
+Squirrel mail is set up and accessible through public domain www.commandocloudlet.com.
