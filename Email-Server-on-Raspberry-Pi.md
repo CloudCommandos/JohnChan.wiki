@@ -47,8 +47,7 @@ wget -qO- https://netix.dl.sourceforge.net/project/squirrelmail/stable/1.4.22/sq
 
 Also create directories "/var/local/squirrelmail/data/" and "/var/local/squirrelmail/attach/" or according to the squirrel mail settings. Squirrel mail can be configured with /var/www/html/sqmail/config/conf.pl
 
-Squirrelmail is accessible at http://[RaspberryPi Local IP]/sqmail.
-Port forwarding is configured on router for port 80 so that apache server of Raspberry Pi is accessible by the public through www.commandocloudlet.com.
+Port forwarding is configured on router for port 80 so that apache server of Raspberry Pi is accessible by the public through www.commandocloudlet.com. Squirrelmail is accessible at http://commandocloudlet.com/sqmail.
 
 # Current Status
 Only outgoing email can be succesfully sent. Still working on receiving incoming email. 
