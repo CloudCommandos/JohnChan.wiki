@@ -6,4 +6,6 @@ Before you create and configure an instance, make sure that you have a nested-VM
 Make sure that your public domain is verified with Google.
 https://www.google.com/webmasters/verification/home
 
+Follow this guide for the installation of Proxmox VE and create a virtual bridge, https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_Stretch.
+
 On Google Cloud Platform (GCP) set the firewall rule to allow tcp on port 8006 so that the Proxmox VE's user interface can be accessed. GCP's firewall settings is located under the menu tab NETWORKING > VPC network > Firewall rules.
