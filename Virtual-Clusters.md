@@ -1,3 +1,6 @@
+#John's unrefined guide on setting up virtual clusters
+Google Cloud Platform (GCP) is used for this activity.
+
 Make sure that your public domain is verified with Google.
 https://www.google.com/webmasters/verification/home
 
