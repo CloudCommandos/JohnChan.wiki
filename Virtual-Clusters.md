@@ -1,6 +1,8 @@
 # John's unrefined guide on setting up virtual clusters
 Google Cloud Platform (GCP) is used for this activity.
 
+Before you create and configure an instance, make sure that you have a nested-VM-enabled image on GCP first. GCP does not allow an instance to have nested VMs if the instance is not licensed to do so. The license is free anyway. To create a nested-VM-enabled image, follow this guide https://cloud.google.com/compute/docs/instances/enable-nested-virtualization-vm-instances. For this activity, we will spin off VMs based on Debian Stretch.
+
 Make sure that your public domain is verified with Google.
 https://www.google.com/webmasters/verification/home
 
