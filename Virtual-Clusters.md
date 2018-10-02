@@ -15,4 +15,6 @@ You need to create a Linux Bridge first before you can create an inner VM using 
 ### WARNING! Do not set eth0 as your Linux Bridge's port! This will render your outer VM as inaccessible.
 Leave the Linux Bridge port as empty.
 
-Before you create an inner VM, make sure that you have the iso file of the image that the inner VM should be based on. Download your iso image and place it in the directory /media/store/template/iso/. You will then be able to select the iso file during the creation of the inner VM.
+Before you create an inner VM, make sure that you have the iso file of the image that the inner VM should be based on. Download your iso image and place it in the directory /media/store/template/iso/. You will then be able to select the iso file during the creation of the inner VM. The image used for this activity is obtained as such:
+
+`wget https://people.debian.org/~aurel32/qemu/amd64/debian_squeeze_amd64_standard.qcow2`
