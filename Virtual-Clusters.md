@@ -21,4 +21,6 @@ Before you create an inner VM, make sure that you have the iso file of the image
 wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-9.5.0-amd64-netinst.iso
 ```
 
-useful link https://icicimov.github.io/blog/virtualization/Proxmox-clustering-and-nested-virtualization/
+useful links
+https://icicimov.github.io/blog/virtualization/Proxmox-clustering-and-nested-virtualization/
+https://pve.proxmox.com/wiki/Proxmox_VE_4.x_Cluster
