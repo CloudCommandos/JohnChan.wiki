@@ -8,7 +8,7 @@ https://www.google.com/webmasters/verification/home
 
 Follow this guide for the installation of Proxmox VE and creation of virtual bridges. https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_Stretch.
 
-On Google Cloud Platform (GCP) set the firewall rule to allow tcp on port 8006 so that the Proxmox VE's user interface can be accessed. GCP's firewall settings is located under the menu tab NETWORKING > VPC network > Firewall rules.
+On Google Cloud Platform (GCP) set the firewall rule to allow ingress tcp on port 8006 so that the Proxmox VE's user interface can be accessed. GCP's firewall settings is located under the menu tab NETWORKING > VPC network > Firewall rules.
 
 After setting the firewall rule, you can access the Proxmox VE user interface via https://YourPublicDomain.com:8006.
 You need to create a Linux Bridge first before you can create an inner VM using Proxmox. Using the Proxmox UI, go to System > Network under your outer VM instance and click on the Create button.
