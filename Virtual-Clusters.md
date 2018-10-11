@@ -46,12 +46,7 @@ We need two network interfaces. When creating the instance on GCP, set IP forwar
 | 3  			| instance-3  	| 10.148.10.3/20, 192.168.10.3/20 	| 192.168.10.13/20	| 192.168.10.23/20	|
 
 By default eth0 will have internet access.
-To enable internet access for eth1, add a custom routing table (e.g. rt1)
-```
-sudo echo "1 rt1" | sudo tee -a /etc/iproute2/rt_tables
-```
-
-then edit /etc/network/interfaces as such (change the ip depending on which instance):
+To enable internet access for eth1, edit /etc/network/interfaces as such:
 ```
 ...
 auto eth1
