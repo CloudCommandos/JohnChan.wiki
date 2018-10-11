@@ -41,12 +41,12 @@ We need two network interfaces. When creating the instance on GCP, set IP forwar
 
 | Node ID  		| Host Name 	| Internal IP (eth0, eth1)			| Virtual Bridge IP | Inner VM IP		|
 | ------------- | ------------- | ------------						| ------------		| ------------		|
-| 1  			| instance-1  	| 10.148.10.1/20, 192.168.10.1/20 	| 192.168.10.11/20	| 192.168.10.21/20	|
-| 2  			| instance-2 	| 10.148.10.2/20, 192.168.10.2/20 	| 192.168.10.12/20	| 192.168.10.22/20	|
-| 3  			| instance-3  	| 10.148.10.3/20, 192.168.10.3/20 	| 192.168.10.13/20	| 192.168.10.23/20	|
+| 1  			| instance-1  	| 10.148.10.1/20, 192.168.10.1/20 	| 192.168.16.11/20	| 192.168.16.21/20	|
+| 2  			| instance-2 	| 10.148.10.2/20, 192.168.10.2/20 	| 192.168.16.12/20	| 192.168.16.22/20	|
+| 3  			| instance-3  	| 10.148.10.3/20, 192.168.10.3/20 	| 192.168.16.13/20	| 192.168.16.23/20	|
 
 By default eth0 will have internet access.
-To enable internet access for eth1, edit /etc/network/interfaces as such:
+To enable internet access for eth1 and vmbr0, edit /etc/network/interfaces as such:
 ```
 ...
 auto eth1
@@ -54,6 +54,16 @@ iface eth1 inet dhcp
 	up echo 1 > /proc/sys/net/ipv4/ip_forward
 	post-up iptables -t nat -A POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
 	post-down iptables -t nat -D POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
+auto vmbr0
+iface eth1 inet static
+	address 192.168.16.11
+	netmask 255.255.240.0
+	bridge-ports none
+	bridge-stp off
+	bridge-fd 0
+	up echo 1 > /proc/sys/net/ipv4/ip_forward
+	post-up iptables -t nat -A POSTROUTING -s '192.168.16.0/24' -o eth0 -j MASQUERADE
+	post-down iptables -t nat -D POSTROUTING -s '192.168.16.0/24' -o eth0 -j MASQUERADE
 ```
 
 Make sure that your public domain is verified with Google if you want to use it.
