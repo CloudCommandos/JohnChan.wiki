@@ -56,10 +56,9 @@ then edit /etc/network/interfaces as such (change the ip depending on which inst
 ...
 auto eth1
 iface eth1 inet dhcp
-	up ip route add 192.168.10.1 src 192.168.10.1 dev eth1
-	up ip route add default via 192.168.0.1 dev eth1 table rt1
-	up ip rule add from 192.168.0.0/20 table rt1
-	up ip rule add to 192.168.0.0/20 table rt1
+	up echo 1 > /proc/sys/net/ipv4/ip_forward
+	post-up iptables -t nat -A POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
+	post-down iptables -t nat -D POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
 ```
 
 Make sure that your public domain is verified with Google if you want to use it.
