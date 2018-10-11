@@ -140,6 +140,16 @@ You can download the iso file with:
 wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-9.5.0-amd64-netinst.iso
 ```
 
+Edit /etc/resolv.conf of your inner VM and add the nameserver so that web addresses can be resolved
+```
+nameserver 169.254.169.254
+```
+
+Then run
+```
+apt-get update
+apt-get upgrade
+```
 
 useful links
 https://icicimov.github.io/blog/virtualization/Proxmox-clustering-and-nested-virtualization/
