@@ -138,8 +138,10 @@ pvecm add instance-1
 ## Creating Inner VMs
 You need to create a Linux Bridge first before you can create an inner VM using Proxmox. 
 At the Proxmox UI, go to System > Network under your outer VM instance and click on the Create button.
+You can also create the bridge by editing /etc/network/interfaces and including a set up similar to what we did for vmbr0 above.
+
 ### WARNING! Do not set eth0 as your Linux Bridge's port! This will render your outer VM as inaccessible.
-Leave the Linux Bridge port as empty first.
+Leave the Linux Bridge port as empty.
 
 Make sure that you have the iso file of the image that the inner VM should be based on. 
 Download your iso image and place it in the directory /var/lib/vz/template/iso/. 
