@@ -55,7 +55,7 @@ iface eth1 inet dhcp
 	post-up iptables -t nat -A POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
 	post-down iptables -t nat -D POSTROUTING -s '192.168.10.0/24' -o eth0 -j MASQUERADE
 auto vmbr0
-iface eth1 inet static
+iface vmbr0 inet static
 	address 192.168.16.11
 	netmask 255.255.240.0
 	bridge-ports none
