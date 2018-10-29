@@ -15,7 +15,7 @@ Use the MULTI_IP_SUBNET option to enable multiple-IP subnets.
 Create a disk based on Debian 9  on GCP. Then run the following command in Google Cloud Shell.
 Replace the values with the actual values used.
 
-```
+```bash
 gcloud compute images create your-nested-vm-enabled-image \
   --source-disk your-disk-name --source-disk-zone asia-southeast1-b \
   --licenses "https://www.googleapis.com/compute/v1/projects/vm-options/global/licenses/enable-vmx" \
@@ -23,8 +23,8 @@ gcloud compute images create your-nested-vm-enabled-image \
 ```
 
 References:
-  1. https://cloud.google.com/compute/docs/instances/enable-nested-virtualization-vm-instances
-  1. https://cloud.google.com/vpc/docs/create-use-multiple-interfaces
+  1. [Enable Nested Virtualization VM Instances on GCP](https://cloud.google.com/compute/docs/instances/enable-nested-virtualization-vm-instances)
+  1. [Enabling Multi-IP Network Interfaces on GCP](https://cloud.google.com/vpc/docs/create-use-multiple-interfaces)
 
 Also create a new Virtual Private Cloud (VPC) network. 
 This is to allow you to create the instances with two network interfaces on separate networks, which is required for HA.
@@ -77,11 +77,13 @@ This allows inner VMs to be able to communicate internally.
 
 
 Make sure that your public domain is verified with Google if you want to use it.
-https://www.google.com/webmasters/verification/home
+[Verify your Domain with Google](https://www.google.com/webmasters/verification/home)
 
-Follow this guide for the installation of Proxmox VE and creation of virtual bridges. https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_Stretch.
+Follow this guide for the installation of Proxmox VE and creation of virtual bridges. 
+[Install Proxmox VE on Debian Stretch](https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_Stretch).
 
-On Google Cloud Platform (GCP) set the firewall rule to allow tcp on port 8006 so that the Proxmox VE's user interface can be accessed. GCP's firewall settings is located under the menu tab NETWORKING > VPC network > Firewall rules.
+On Google Cloud Platform (GCP) set the firewall rule to allow tcp on port 8006 so that the Proxmox VE's user interface can be accessed. 
+GCP's firewall settings is located under the menu tab NETWORKING > VPC network > Firewall rules.
 
 After setting the firewall rule, you can access the Proxmox VE user interface via https://YourPublicDomain.com:8006.
 
@@ -91,7 +93,7 @@ You can create a cluster using Proxmox. At the Proxmox UI, select 'Datacenter' o
 Then select 'cluster' on the main portview's menu and click on the 'Create Cluster' button.
 
 Alternatively, you can use the command from your first node:
-```
+```bash
 pvecm create cluster-name
 ```
 
@@ -131,17 +133,17 @@ totem {
 ```
 
 Restart pve-cluster service and /etc/pve/corosync.conf will replace /etc/corosync/corosync.conf
-```
+```bash
 systemctl restart pve-cluster
 ```
 Then restart corosync service
-```
+```bash
 systemctl restart corosync
 ```
 
 On the other nodes run the following command to add them to the cluster.
 If your /etc/hosts is not configured to include your node1's record, use node1's internal IP instead.
-```
+```bash
 pvecm add instance-1
 ```
 
@@ -150,7 +152,7 @@ Create one hard disk for each of the nodes via GCP UI.
 Allocate 50G of disk space for each of them.
 Edit each node and attach the hard disks to their respective nodes.
 Run the following commands within each node (only run certain commands once at one node as indicated)
-```
+```bash
 pveceph install
 pveceph init --network 192.168.10.0/24	#Run once at one node, do not use same subnet as vmbr0!
 pveceph createmon
@@ -171,7 +173,7 @@ Download your iso image and place it in the directory /var/lib/vz/template/iso/.
 You will then be able to select the iso file during the creation of the inner VM through Proxmox. 
 You can download the iso file with:
 
-```
+```bash
 wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-9.5.0-amd64-netinst.iso
 ```
 
@@ -184,7 +186,7 @@ During installation, specify nameserver as 169.254.169.254
 
 After installation, edit /etc/ssh/sshd_config and set PermitRootLogin and PasswordAuthentication as 'yes'.
 Then from the VM's node copy ssh key into the VM
-```
+```bash
 ssh-copy-id 192.168.16.21
 ```
 After copying over the ssh key, set PermitRootLogin to prohibit-password and PasswordAuthentication to 'no'.
@@ -192,7 +194,7 @@ After copying over the ssh key, set PermitRootLogin to prohibit-password and Pas
 
 ## Ansible Playbook
 Install Ansible on node1
-```
+```bash
 apt-get update && apt-get install software-properties-common
 apt-add-repository ppa:ansible/ansible
 apt-get update && apt-get install ansible
@@ -201,7 +203,7 @@ apt-get update && apt-get install ansible
 ### Ansible Playbook Roles
 Ansible Playbook roles for postfix, dovecot, and nginx installations are available on ansible-galaxy.
 Install the roles.
-```
+```bash
 ansible-galaxy install debops.postfix
 ansible-galaxy install debops.dovecot
 ansible-galaxy install debops.nginx
@@ -220,7 +222,7 @@ An example ansible playbook script (~/.ansible/scripts/postfix.yml) for postfix 
 ```
 
 Before running the playbook, the hostname for "debops_service_postfix" should be added into the hosts list of ansible.
-```
+```bash
 vim /etc/ansible/hosts
 
 [debops_service_postfix]
@@ -228,7 +230,7 @@ vim /etc/ansible/hosts
 ```
 
 Run the playbook
-```
+```bash
 ansible-playbook ~/.ansible/scripts/postfix.yml --ask-pass
 ```
 
