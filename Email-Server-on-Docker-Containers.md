@@ -16,4 +16,17 @@
 | Linux Containers (LXC) |  |
 | Docker |  |
 
+## Installing Docker on Debian 9
+Install the necessary packages for apt to be able to download packages over https.
+```bash
+sudo apt install apt-transport-https ca-certificates curl gnupg2 software-properties-common
+```
+Add GPG key for Docker repository
+```bash
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo apt-key add -
+```
+Add Docker repository
+```bash
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/debian $(lsb_release -cs) stable"
+```
 https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-debian-9
