@@ -30,6 +30,7 @@ Cons:
 * BSD Jails
 * Windows Server Containers
 * Hyper-V containers
+* Kata
 
 
 ## Install Docker on Debian 9
@@ -89,6 +90,14 @@ cd ~/dockerproj/docker-mailserver-suite
 docker pull tvial/docker-mailserver
 docker pull hardware/rainloop
 docker pull abiosoft/caddy
+```
+
+Also download tvial/docker-mailserver's configuration files
+```bash
+curl -o setup.sh https://raw.githubusercontent.com/tomav/docker-mailserver/master/setup.sh; 
+chmod a+x ./setup.sh;
+curl -o docker-compose.yml https://raw.githubusercontent.com/tomav/docker-mailserver/master/docker-compose.yml.dist
+curl -o .env https://raw.githubusercontent.com/tomav/docker-mailserver/master/.env.dist
 ```
 
 Edit some of the environment parameters
@@ -267,7 +276,6 @@ Change the password after login.
 ## Current Status
 Currently login into Rainloop web client is unsuccessful.
 System prompts "Authentication failed".
-Another issue is that a smtp relay server listening on non standard port is required. This is because GCP blocks outgoing email on ports 25, 465, and 587.
 
 Useful Links:
 [How to Install and Use Docker on Debian 9](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-debian-9)
