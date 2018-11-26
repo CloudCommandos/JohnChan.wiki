@@ -268,7 +268,6 @@ services:
     - REPORT_SENDER=${REPORT_SENDER}
     - REPORT_INTERVAL=${REPORT_INTERVAL}
     - SMTP_ONLY=${SMTP_ONLY}
-    - SMTP_ONLY=${SMTP_ONLY}
     - SSL_TYPE=${SSL_TYPE}
     - SSL_CERT_PATH=/tmp/ssl/mail.commandocloudlet.com.crt
     - SSL_KEY_PATH=/tmp/ssl/mail.commandocloudlet.com.key
