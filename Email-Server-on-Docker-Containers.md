@@ -666,9 +666,6 @@ PLAY RECAP *********************************************************************
 target_server_ip              : ok=19   changed=17   unreachable=0    failed=0
 ```
 
-## Current Status
-Login into Rainloop web client is successful.  
-Sending and receiving of emails are successful.
 
 Useful Links:  
 [How to Install and Use Docker on Debian 9](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-debian-9)  
