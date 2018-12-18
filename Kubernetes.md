@@ -1,6 +1,16 @@
 ## What a Container Orchestrator does that Docker Engine doesn't
 A container Orchestrator can manage containers with awareness across multiple nodes while an instance of Docker can only manage containers residing on the same host as it. A container orchestrator handles higher level tasks inclusive of service-discovery, load balancing, container scheduling, and network policies while Docker Engine handles the actual operation execution on containers.
 
+## Orchestrators in the Wild
+| Orchestrator | Description |
+| --- | --- |
+| Kubernetes |  |
+| Docker Swarm | Can handle up to 30,000 containers and clusters of up to 1,000 nodes |
+| Marathon |  |
+| Amazon ECS |  |
+| Azure Container Service |  |
+| HashiCorp Nomad |  |
+
 
 When using root user to run kubectl commands
 ```bash
