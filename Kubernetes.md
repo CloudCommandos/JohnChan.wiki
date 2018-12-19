@@ -132,7 +132,7 @@ spec:
 kind: PersistentVolume
 apiVersion: v1
 metadata:
-  name: mariadb-pv-volume
+  name: wordpress-pv-volume
   labels:
     type: local
 spec:
