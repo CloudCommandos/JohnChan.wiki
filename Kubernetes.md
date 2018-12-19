@@ -28,7 +28,41 @@ kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
 kubectl create secret generic wordpress-pass --from-literal=password=YOUR_PASSWORD
 ```  
 
-Create MariaDB deployment file
+Create Persistent Volume Deployment File
+```bash
+apiVersion: v1
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: mariadb-volume
+  labels:
+    type: local
+spec:
+  storageClassName: mariadb
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/mariadb"
+---
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: wordpress-volume
+  labels:
+    type: local
+spec:
+  storageClassName: wordpress
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/wordpress"
+```
+
+Create MariaDB Deployment File
 ```bash
 apiVersion: v1
 kind: Service
@@ -43,21 +77,6 @@ spec:
     app: wordpress
     tier: mariadb
   clusterIP: None
----
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  name: mariadb-pv-volume
-  labels:
-    type: local
-spec:
-  storageClassName: mariadb
-  capacity:
-    storage: 10Gi
-  accessModes:
-    - ReadWriteOnce
-  hostPath:
-    path: "/mnt/data/mariadb"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -113,7 +132,7 @@ spec:
           claimName: mariadb-pv-claim
 ```  
 
-Create WordPress deployment file
+Create WordPress Deployment File
 ```bash
 apiVersion: v1
 kind: Service
@@ -128,21 +147,6 @@ spec:
     app: wordpress
     tier: frontend
   type: LoadBalancer
----
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  name: wordpress-pv-volume
-  labels:
-    type: local
-spec:
-  storageClassName: wordpress
-  capacity:
-    storage: 10Gi
-  accessModes:
-    - ReadWriteOnce
-  hostPath:
-    path: "/mnt/data/wordpress"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
