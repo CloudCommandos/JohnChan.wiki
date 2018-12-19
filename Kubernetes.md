@@ -41,9 +41,26 @@ spec:
   capacity:
     storage: 10Gi
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
   hostPath:
     path: "/mnt/data/mariadb"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wordpress-volume
+  labels:
+    type: local
+spec:
+  storageClassName: wordpress
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/data/wordpress"
 ---
 apiVersion: v1
 kind: PersistentVolume
