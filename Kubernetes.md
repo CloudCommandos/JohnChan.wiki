@@ -21,4 +21,5 @@ export KUBECONFIG=/etc/kubernetes/admin.conf
 
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
+[Installing Kubeadm](https://kubernetes.io/docs/setup/independent/install-kubeadm/)  
 [Creating a Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)
