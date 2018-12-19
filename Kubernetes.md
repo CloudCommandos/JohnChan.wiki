@@ -5,7 +5,7 @@ A container Orchestrator can manage containers with awareness across multiple no
 ## Orchestrators in the Wild
 | Orchestrator | Description |
 | --- | --- |
-| Kubernetes |  |
+| Kubernetes | No more than 5000 nodes, no more than 150000 total pods, no more than 300000 total containers, no more than 100 pods per node |
 | Docker Swarm | Can handle up to 30,000 containers and clusters of up to 1,000 nodes |
 | Marathon |  |
 | Amazon ECS |  |
