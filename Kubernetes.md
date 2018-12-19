@@ -185,7 +185,7 @@ spec:
         name: wordpress
         env:
         - name: WORDPRESS_DB_HOST
-          value: wordpress-mysql
+          value: wordpress-mariadb
         - name: WORDPRESS_DB_PASSWORD
           valueFrom:
             secretKeyRef:
