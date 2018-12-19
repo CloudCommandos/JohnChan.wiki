@@ -61,21 +61,6 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   hostPath:
     path: "/mnt/data/wordpress"
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: wordpress-volume
-  labels:
-    type: local
-spec:
-  storageClassName: wordpress
-  capacity:
-    storage: 10Gi
-  accessModes:
-    - ReadWriteOnce
-  hostPath:
-    path: "/mnt/data/wordpress"
 ```
 
 Create MariaDB Deployment File
