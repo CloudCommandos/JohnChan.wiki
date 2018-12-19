@@ -46,6 +46,7 @@ spec:
   hostPath:
     path: "/mnt/data/mariadb"
 ---
+apiVersion: v1
 kind: PersistentVolume
 apiVersion: v1
 metadata:
