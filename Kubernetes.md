@@ -66,7 +66,7 @@ Create MariaDB Deployment File
 apiVersion: v1
 kind: Service
 metadata:
-  name: wordpress-mysql
+  name: wordpress-mariadb
   labels:
     app: wordpress
 spec:
