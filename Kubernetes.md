@@ -32,7 +32,6 @@ Create Persistent Volume Deployment File
 ```bash
 apiVersion: v1
 kind: PersistentVolume
-apiVersion: v1
 metadata:
   name: mariadb-volume
   labels:
@@ -48,7 +47,6 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolume
-apiVersion: v1
 metadata:
   name: wordpress-volume
   labels:
