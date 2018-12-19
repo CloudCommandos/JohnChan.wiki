@@ -44,6 +44,21 @@ spec:
     tier: mariadb
   clusterIP: None
 ---
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: mariadb-pv-volume
+  labels:
+    type: local
+spec:
+  storageClassName: mariadb
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/mariadb"
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -51,6 +66,7 @@ metadata:
   labels:
     app: wordpress
 spec:
+  storageClassName: mariadb
   accessModes:
     - ReadWriteOnce
   resources:
@@ -113,6 +129,21 @@ spec:
     tier: frontend
   type: LoadBalancer
 ---
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: mariadb-pv-volume
+  labels:
+    type: local
+spec:
+  storageClassName: wordpress
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/wordpress"
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -120,6 +151,7 @@ metadata:
   labels:
     app: wordpress
 spec:
+  storageClassName: wordpress
   accessModes:
     - ReadWriteOnce
   resources:
