@@ -212,4 +212,4 @@ Helpful Links:
 [Installing Kubeadm](https://kubernetes.io/docs/setup/independent/install-kubeadm/)  
 [Creating a Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
 [Creating MySQL and WordPress with Persistent Volume](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)  
-[Ceph Installation](http://docs.ceph.com/docs/cuttlefish/start/quick-start/)  
+[Ceph-deploy Installation](http://docs.ceph.com/docs/mimic/start/quick-ceph-deploy/)  
