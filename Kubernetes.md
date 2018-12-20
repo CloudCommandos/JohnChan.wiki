@@ -204,12 +204,9 @@ spec:
           claimName: wp-pv-claim
 ```  
 
-## Set up Ceph Server
+## Set up Ceph Cluster
+You'll need at least 3 OSDs for Ceph to report a healthy status.  
 On your Ceph Admin Node: 
-Install Ceph
-```bash
-sudo apt-get install ceph
-```
 Install Ceph-Deploy. Change 'jewel' to your Ceph release.
 ```bash
 wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
@@ -226,9 +223,23 @@ Create the Ceph cluster
 ```bash
 ceph-deploy new admin-node
 ```
-Install Ceph packages on your other Ceph cluster nodes
+Install Ceph packages on your Ceph cluster nodes
 ```bash
-ceph-deploy install ceph-node-2 ceph-node-3
+ceph-deploy install admin-node ceph-node-2 ceph-node-3
+```
+Deploy initial monitors and create Ceph keys
+```bash
+ceph-deploy mon create-initial
+```
+Copy configuration files and keys to the nodes
+```bash
+ceph-deploy admin admin-node ceph-node-2 ceph-node-3
+```
+Create OSDs
+```bash
+ceph-deploy osd create admin-node:/dev/sdb
+ceph-deploy osd create ceph-node-2:/dev/sdb
+ceph-deploy osd create ceph-node-3:/dev/sdb
 ```
 
 Helpful Links:  
