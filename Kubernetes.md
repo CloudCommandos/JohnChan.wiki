@@ -205,7 +205,31 @@ spec:
 ```  
 
 ## Set up Ceph Server
-
+On your Ceph Admin Node: 
+Install Ceph
+```bash
+sudo apt-get install ceph
+```
+Install Ceph-Deploy. Change 'jewel' to your Ceph release.
+```bash
+wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
+echo deb https://download.ceph.com/debian-jewel/ $(lsb_release -sc) main | sudo tee /etc/apt/sources.list.d/ceph.list
+sudo apt update
+sudo apt install ceph-deploy
+```
+Create Ceph-Cluster directory
+```bash
+mkdir my-ceph
+cd my-ceph
+```
+Create the Ceph cluster
+```bash
+ceph-deploy new admin-node
+```
+Install Ceph packages on your other Ceph cluster nodes
+```bash
+ceph-deploy install ceph-node-2 ceph-node-3
+```
 
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
