@@ -16,7 +16,8 @@ A container Orchestrator can manage containers with awareness across multiple no
 For a cluster of Kubernetes nodes, there are master nodes (at least one) and worker nodes. The master node is where the controller of the cluster resides in. The master node will not be hosting any container by default, that is the job of the worker nodes. The master node communicates with the worker nodes through the node agents called kubelets on each worker node. The pod specifications are communicated from the master node to the kubelets and the kubelets will instruct Docker accordingly to manage the containers of the pods.  
 
 ---
-# Deploy WordPress and MariaDB on Separate Pods
+# Kubernetes Workload - WordPress and MariaDB
+## Deploy WordPress and MariaDB on Separate Pods
 When using root user to run kubectl commands
 ```bash
 export KUBECONFIG=/etc/kubernetes/admin.conf
@@ -203,8 +204,12 @@ spec:
           claimName: wp-pv-claim
 ```  
 
+## Set up Ceph Server
+
+
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
 [Installing Kubeadm](https://kubernetes.io/docs/setup/independent/install-kubeadm/)  
 [Creating a Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
 [Creating MySQL and WordPress with Persistent Volume](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)  
+[Ceph Installation](http://docs.ceph.com/docs/cuttlefish/start/quick-start/)  
