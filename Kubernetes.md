@@ -17,6 +17,46 @@ For a cluster of Kubernetes nodes, there are master nodes (at least one) and wor
 
 ---
 # Kubernetes Workload - WordPress and MariaDB
+## Set up Ceph Cluster
+You'll need at least 3 OSDs for Ceph to report a healthy status.  
+Make sure that all your nodes can be accessed via ssh from the admin-node.  
+
+On your Ceph Admin Node:  
+Install Ceph-Deploy. Change 'jewel' to your Ceph release.
+```bash
+wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
+echo deb https://download.ceph.com/debian-jewel/ $(lsb_release -sc) main | sudo tee /etc/apt/sources.list.d/ceph.list
+sudo apt update
+sudo apt install ceph-deploy
+```
+Create Ceph-Cluster directory
+```bash
+mkdir my-ceph
+cd my-ceph
+```
+Create the Ceph cluster
+```bash
+ceph-deploy new admin-node
+```
+Install Ceph packages on your Ceph cluster nodes
+```bash
+ceph-deploy install admin-node ceph-node-2 ceph-node-3
+```
+Deploy initial monitors and create Ceph keys
+```bash
+ceph-deploy mon create-initial
+```
+Copy configuration files and keys to the nodes
+```bash
+ceph-deploy admin admin-node ceph-node-2 ceph-node-3
+```
+Create OSDs
+```bash
+ceph-deploy osd create admin-node:/dev/sdb
+ceph-deploy osd create ceph-node-2:/dev/sdb
+ceph-deploy osd create ceph-node-3:/dev/sdb
+```
+
 ## Deploy WordPress and MariaDB on Separate Pods
 When using root user to run kubectl commands
 ```bash
@@ -203,44 +243,6 @@ spec:
         persistentVolumeClaim:
           claimName: wp-pv-claim
 ```  
-
-## Set up Ceph Cluster
-You'll need at least 3 OSDs for Ceph to report a healthy status.  
-On your Ceph Admin Node: 
-Install Ceph-Deploy. Change 'jewel' to your Ceph release.
-```bash
-wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
-echo deb https://download.ceph.com/debian-jewel/ $(lsb_release -sc) main | sudo tee /etc/apt/sources.list.d/ceph.list
-sudo apt update
-sudo apt install ceph-deploy
-```
-Create Ceph-Cluster directory
-```bash
-mkdir my-ceph
-cd my-ceph
-```
-Create the Ceph cluster
-```bash
-ceph-deploy new admin-node
-```
-Install Ceph packages on your Ceph cluster nodes
-```bash
-ceph-deploy install admin-node ceph-node-2 ceph-node-3
-```
-Deploy initial monitors and create Ceph keys
-```bash
-ceph-deploy mon create-initial
-```
-Copy configuration files and keys to the nodes
-```bash
-ceph-deploy admin admin-node ceph-node-2 ceph-node-3
-```
-Create OSDs
-```bash
-ceph-deploy osd create admin-node:/dev/sdb
-ceph-deploy osd create ceph-node-2:/dev/sdb
-ceph-deploy osd create ceph-node-3:/dev/sdb
-```
 
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
