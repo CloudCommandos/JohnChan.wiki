@@ -38,6 +38,12 @@ Create the Ceph cluster
 ```bash
 ceph-deploy new admin-node
 ```
+Edit ceph.conf file and add in the ceph network
+```bash
+vim ceph.conf
+
+public network = 10.142.10.0/24
+```
 Install Ceph packages on your Ceph cluster nodes
 ```bash
 ceph-deploy install admin-node ceph-node-2 ceph-node-3
@@ -55,6 +61,15 @@ Create OSDs
 ceph-deploy osd create admin-node:/dev/sdb
 ceph-deploy osd create ceph-node-2:/dev/sdb
 ceph-deploy osd create ceph-node-3:/dev/sdb
+```
+Create Meta-data server for CephFS
+```bash
+ceph-deploy mds create admin-node
+```
+Add Monitors
+```bash
+ceph-deploy mon add ceph-node-2
+ceph-deploy mon add ceph-node-3
 ```
 
 ## Deploy WordPress and MariaDB on Separate Pods
