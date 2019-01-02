@@ -71,6 +71,10 @@ Add Monitors
 ceph-deploy mon add ceph-node-2
 ceph-deploy mon add ceph-node-3
 ```
+Check the Ceph Cluster
+```bash
+ceph quorum_status --format json-pretty
+```
 
 ## Deploy WordPress and MariaDB on Separate Pods
 When using root user to run kubectl commands
