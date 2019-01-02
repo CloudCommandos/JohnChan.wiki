@@ -76,6 +76,16 @@ Check the Ceph Cluster
 ceph quorum_status --format json-pretty
 ```
 
+## Prepare CephFS
+Obtain the ceph admin key from the admin-node. Copy only the key.
+```bash
+ceph auth get client.admin
+```
+Store your CephFS password
+```bash
+kubectl create secret generic cephfs-pass --from-literal=key=YOUR_KEY
+```  
+
 ## Deploy WordPress and MariaDB on Separate Pods
 When using root user to run kubectl commands
 ```bash
@@ -269,3 +279,4 @@ Helpful Links:
 [Creating a Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
 [Creating MySQL and WordPress with Persistent Volume](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)  
 [Ceph-deploy Installation](http://docs.ceph.com/docs/mimic/start/quick-ceph-deploy/)  
+[Kube-deploy issues with CephFS](https://github.com/kubernetes/kube-deploy/issues/264)  
