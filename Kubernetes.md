@@ -79,8 +79,8 @@ ceph quorum_status --format json-pretty
 ## Create CephFS
 Create two storage pools
 ```bash
-ceph osd pool create cephfs_data 32
-ceph osd pool create cephfs_metadata 32
+ceph osd pool create cephfs_data 128
+ceph osd pool create cephfs_metadata 128
 ```
 Create CephFS using the two pools
 ```bash
