@@ -90,7 +90,7 @@ Store your CephFS password
 kubectl create secret generic cephfs-pass --from-literal=key=YOUR_KEY
 ```  
 
-## Deploy WordPress and MariaDB on Separate Pods
+## Deploy WordPress and MariaDB in Separate Pods
 Store your MariabDB and WordPress passwords
 ```bash
 kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
