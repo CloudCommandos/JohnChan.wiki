@@ -246,4 +246,5 @@ Helpful Links:
 [Creating a Single Master Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
 [Creating MySQL and WordPress with Persistent Volume](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)  
 [Ceph-deploy Installation](http://docs.ceph.com/docs/mimic/start/quick-ceph-deploy/)  
+[Setting up CephFS](https://blog.kingj.net/2017/04/15/how-to/using-ceph-fs-persistent-volumes-with-kubernetes-containers/)  
 [Kube-deploy issues with CephFS](https://github.com/kubernetes/kube-deploy/issues/264)  
