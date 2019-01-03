@@ -76,7 +76,23 @@ Check the Ceph Cluster
 ceph quorum_status --format json-pretty
 ```
 
-## Prepare CephFS
+## Create CephFS
+Create two storage pools
+```bash
+ceph osd pool create cephfs_data 32
+ceph osd pool create cephfs_metadata 32
+```
+Create CephFS using the two pools
+```bash
+ceph fs new cephfs cephfs_metadata cephfs_data
+```
+Check that CephFS is up
+```bash
+ceph mds stat
+
+#e10: 1/1/1 up {0=admin-node=up:active}
+```
+
 Obtain the ceph admin key from the admin-node. Copy only the key.
 ```bash
 ceph auth get client.admin
@@ -178,13 +194,13 @@ metadata:
 spec:
   ports:
     - port: 80
-      nodePort: 32607
+      nodePort: 32607 #you can choose any port between 30000 - 32767
   selector:
     app: wordpress
     tier: frontend
   type: NodePort
 ---
-apiVersion: apps/v1 # for versions before 1.9.0 use apps/v1beta2
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: wordpress
@@ -234,11 +250,20 @@ spec:
           path: "/"
 ```  
 
+Reboot all your nodes
+```bash
+sudo reboot
+```
+
 Deploy MariaDB and WordPress
 ```bash
+cd ~/kubeproj
 kubectl create -f deployMariaDB.yml
 kubectl create -f deployWordPress.yml
 ```
+
+You can now access your WordPress website via your domain/public IP with specified port 32607 (or the node port of your choice) http://<yourdomain>:32607.
+
 
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
