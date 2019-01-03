@@ -113,36 +113,6 @@ spec:
     tier: mariadb
   clusterIP: None
 ---
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: mariadb-volume
-  labels:
-    type: local
-spec:
-  storageClassName: mariadb
-  capacity:
-    storage: 10Gi
-  accessModes:
-    - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  hostPath:
-    path: "/mnt/data/mariadb"
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: mariadb-pv-claim
-  labels:
-    app: wordpress
-spec:
-  storageClassName: mariadb
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 10Gi
----
 apiVersion: apps/v1 # for versions before 1.9.0 use apps/v1beta2
 kind: Deployment
 metadata:
@@ -179,8 +149,17 @@ spec:
           mountPath: /var/lib/mysql
       volumes:
       - name: mariadb-persistent-storage
-        persistentVolumeClaim:
-          claimName: mariadb-pv-claim
+        cephfs:
+          monitors:
+            - 10.142.10.1:6789
+            - 10.142.10.2:6789
+            - 10.142.10.3:6789
+          user: admin
+          secretRef:
+            name: cephfs-pass
+          #secretFile: "/etc/ceph/user.secret"
+          readOnly: false
+          path: "/"
 ```  
 
 Create WordPress Deployment File
@@ -199,36 +178,6 @@ spec:
     app: wordpress
     tier: frontend
   type: NodePort
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: wordpress-volume
-  labels:
-    type: local
-spec:
-  storageClassName: wordpress
-  capacity:
-    storage: 10Gi
-  accessModes:
-    - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  hostPath:
-    path: "/mnt/data/wordpress"
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: wp-pv-claim
-  labels:
-    app: wordpress
-spec:
-  storageClassName: wordpress
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 10Gi
 ---
 apiVersion: apps/v1 # for versions before 1.9.0 use apps/v1beta2
 kind: Deployment
@@ -268,8 +217,16 @@ spec:
           mountPath: /var/www/html
       volumes:
       - name: wordpress-persistent-storage
-        persistentVolumeClaim:
-          claimName: wp-pv-claim
+        cephfs:
+          monitors:
+          - 10.142.10.1:6789
+          - 10.142.10.2:6789
+          - 10.142.10.3:6789
+          user: admin
+          secretRef:
+            name: cephfs-pass
+          readOnly: false
+          path: "/"
 ```  
 
 Helpful Links:  
