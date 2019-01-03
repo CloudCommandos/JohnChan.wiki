@@ -97,7 +97,7 @@ kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
 kubectl create secret generic wordpress-pass --from-literal=password=YOUR_PASSWORD
 ```  
 
-Create MariaDB Deployment File
+Create MariaDB Deployment File deployMariaDB.yml
 ```bash
 apiVersion: v1
 kind: Service
@@ -162,7 +162,7 @@ spec:
           path: "/"
 ```  
 
-Create WordPress Deployment File
+Create WordPress Deployment File deployWordPress.yml
 ```bash
 apiVersion: v1
 kind: Service
@@ -228,6 +228,12 @@ spec:
           readOnly: false
           path: "/"
 ```  
+
+Deploy MariaDB and WordPress
+```bash
+kubectl create -f deployMariaDB.yml
+kubectl create -f deployWordPress.yml
+```
 
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
