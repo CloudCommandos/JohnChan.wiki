@@ -262,7 +262,7 @@ kubectl create -f deployMariaDB.yml
 kubectl create -f deployWordPress.yml
 ```
 
-You can now access your WordPress website via your domain/public IP with specified port 32607 (or the node port of your choice) http://<yourdomain>:32607.
+You can now access your WordPress website via your domain/public IP with specified port 32607 (or the node port of your choice) http://yourdomain:32607.
 
 
 Helpful Links:  
