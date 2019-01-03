@@ -81,17 +81,16 @@ Obtain the ceph admin key from the admin-node. Copy only the key.
 ```bash
 ceph auth get client.admin
 ```
+When using root user to run kubectl commands
+```bash
+export KUBECONFIG=/etc/kubernetes/admin.conf
+```  
 Store your CephFS password
 ```bash
 kubectl create secret generic cephfs-pass --from-literal=key=YOUR_KEY
 ```  
 
 ## Deploy WordPress and MariaDB on Separate Pods
-When using root user to run kubectl commands
-```bash
-export KUBECONFIG=/etc/kubernetes/admin.conf
-```  
-
 Store your MariabDB and WordPress passwords
 ```bash
 kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
