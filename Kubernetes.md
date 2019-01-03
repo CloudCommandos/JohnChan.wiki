@@ -91,6 +91,12 @@ kubectl create secret generic cephfs-pass --from-literal=key=YOUR_KEY
 ```  
 
 ## Deploy WordPress and MariaDB in Separate Pods
+Work in a new directory
+```bash
+mkdir ~/kubeproj
+cd ~/kubeproj
+```
+
 Store your MariabDB and WordPress passwords
 ```bash
 kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
@@ -157,7 +163,6 @@ spec:
           user: admin
           secretRef:
             name: cephfs-pass
-          #secretFile: "/etc/ceph/user.secret"
           readOnly: false
           path: "/"
 ```  
