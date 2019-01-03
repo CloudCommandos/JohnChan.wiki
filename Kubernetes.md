@@ -232,7 +232,7 @@ spec:
 Helpful Links:  
 [How does Kubernetes work?](https://blog.octo.com/en/how-does-it-work-kubernetes-episode-1-kubernetes-general-architecture/)  
 [Installing Kubeadm](https://kubernetes.io/docs/setup/independent/install-kubeadm/)  
-[Creating a Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
+[Creating a Single Master Cluster on Kubernetes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)  
 [Creating MySQL and WordPress with Persistent Volume](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)  
 [Ceph-deploy Installation](http://docs.ceph.com/docs/mimic/start/quick-ceph-deploy/)  
 [Kube-deploy issues with CephFS](https://github.com/kubernetes/kube-deploy/issues/264)  
