@@ -1,0 +1,1 @@
+[Install Confluence on Linux as a Service](https://confluence.atlassian.com/doc/installing-confluence-on-linux-143556824.html)
