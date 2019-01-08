@@ -135,6 +135,38 @@ spec:
     tier: mariadb
   clusterIP: None
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wordpress-mariadb-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wordpress
+      tier: mariadb
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - ipBlock:
+        cidr: 10.244.0.0/16
+    - podSelector:
+        matchLabels:
+          app: wordpress
+          tier: frontend
+    ports:
+    - protocol: TCP
+      port: 3306
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.244.0.0/16
+    ports:
+    - protocol: TCP
+      port: 3306
+---
 apiVersion: apps/v1 # for versions before 1.9.0 use apps/v1beta2
 kind: Deployment
 metadata:
@@ -273,3 +305,4 @@ Helpful Links:
 [Ceph-deploy Installation](http://docs.ceph.com/docs/mimic/start/quick-ceph-deploy/)  
 [Setting up CephFS](https://blog.kingj.net/2017/04/15/how-to/using-ceph-fs-persistent-volumes-with-kubernetes-containers/)  
 [Kube-deploy issues with CephFS](https://github.com/kubernetes/kube-deploy/issues/264)  
+[Install Calico for Policy and Flannel for Networking](https://docs.projectcalico.org/v3.3/getting-started/kubernetes/installation/flannel)  
