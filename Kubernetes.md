@@ -106,13 +106,43 @@ Store your CephFS password
 kubectl create secret generic cephfs-pass --from-literal=key=YOUR_KEY
 ```  
 
-## Deploy WordPress and MariaDB in Separate Pods
+## Deploy Nginx for reverse proxy
 Work in a new directory
 ```bash
 mkdir ~/kubeproj
 cd ~/kubeproj
 ```
 
+Create Nginx configuration file nodeapp.conf. Change the server IPs into your worker node IPs. Change the server_name into your sub domain for WordPress.
+```bash
+vim nodeapp.conf
+
+upstream backend {
+    server 35.231.122.18:23607;
+    server 35.185.6.214:23607;
+}
+
+server {
+  listen 80;
+
+  server_name subdomain1.commandocloudlet.com;
+
+  location / {
+      proxy_pass http://backend;
+  }
+}
+```
+Create configmap to transfer configuration into Nginx pods
+```bash
+kubectl create configmap nginx-wordpress --from-file=to_wordpress_config=nodeapp.conf
+```
+
+Create NginxDeployment File deployNginx.yml
+```bash
+
+```
+
+## Deploy WordPress and MariaDB in Separate Pods
 Store your MariabDB and WordPress passwords
 ```bash
 kubectl create secret generic mariadb-pass --from-literal=password=YOUR_PASSWORD
