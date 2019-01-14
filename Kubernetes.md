@@ -608,7 +608,7 @@ kubectl create -f deployMariaDB.yml
 kubectl create -f deployWordPress.yml
 ```
 
-You can now access your WordPress website via your sub-domain/public IP, e.g. `http://yoursubdomain.com`.
+You can now access your WordPress website via your sub-domain/public IP, e.g. `http://subdomain1.commandocloudlet.com`.
 
 
 Helpful Links:  
