@@ -620,3 +620,4 @@ Helpful Links:
 [Setting up CephFS](https://blog.kingj.net/2017/04/15/how-to/using-ceph-fs-persistent-volumes-with-kubernetes-containers/)  
 [Kube-deploy issues with CephFS](https://github.com/kubernetes/kube-deploy/issues/264)  
 [Install Calico for Policy and Flannel for Networking](https://docs.projectcalico.org/v3.3/getting-started/kubernetes/installation/flannel)  
+[Nginx Ingress Controller](https://kubernetes.github.io/ingress-nginx/deploy/)  
