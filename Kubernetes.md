@@ -130,6 +130,13 @@ spec:
           serviceName: wordpress
           servicePort: 80
 ```
+
+Deploy Ingress
+```bash
+cd ~/kubeproj
+kubectl create -f deployIngress.yml
+```
+
 We will create a Node Port listening on port 80/443 for our Ingress Controller. The default Node Port range is set to 30000-32767. Edit the `kube-apiserver.yaml` configuration file and overwrite the default range.
 ```bash
 nano /etc/kubernetes/manifests/kube-apiserver.yaml
@@ -428,6 +435,11 @@ spec:
             successThreshold: 1
             timeoutSeconds: 1
 ---
+```
+Deploy Ingress Controller
+```bash
+cd ~/kubeproj
+kubectl create -f deployIngressController.yml
 ```
 
 
