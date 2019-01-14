@@ -40,7 +40,7 @@ ceph-deploy new admin-node
 ```
 Edit ceph.conf file and add in the ceph network
 ```bash
-vim ceph.conf
+nano ceph.conf
 
 public network = 10.142.10.0/24
 ```
@@ -130,8 +130,15 @@ spec:
           serviceName: wordpress
           servicePort: 80
 ```
+We will create a Node Port listening on port 80/443 for our Ingress Controller. The default Node Port range is set to 30000-32767. Edit the `kube-apiserver.yaml` configuration file and overwrite the default range.
+```bash
+nano /etc/kubernetes/manifests/kube-apiserver.yaml
 
-Create Nginx Ingress Controller deployment file `deployIngressController.yml`. Nginx Ingress Controller routes traffic from port 80 / 443 to the defined service endpoints specified by Ingress.
+#add into spec -> containers -> command section
+- --service-node-port-range=80-32767
+```
+
+Create Nginx Ingress Controller deployment file `deployIngressController.yml`. Nginx Ingress Controller routes traffic from port 80/443 to the defined service endpoints specified by Ingress.
 ```bash
 apiVersion: v1
 kind: Namespace
