@@ -7,12 +7,12 @@ metadata:
   namespace: default
   name: pod-reader
 rules:
+- apiGroups: ["extensions"] # "" indicates the core API group
+  resources: ["deployments", "deployments/scale", "replicasets"]
+  verbs: ["*"]
 - apiGroups: [""] # "" indicates the core API group
-  resources: ["pods", "pods/log"]
-  verbs: ["get", "watch", "list"]
-- apiGroups: [""] # "" indicates the core API group
-  resources: ["pods/exec"]
-  verbs: ["create"]
+  resources: ["pods", "pods/log", "pods/exec", "services"]
+  verbs: ["*"]
 ---
 kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
