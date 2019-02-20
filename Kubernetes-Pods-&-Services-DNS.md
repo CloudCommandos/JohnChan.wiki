@@ -1,5 +1,18 @@
 Many publicly available container images are configured to discover services by their service metadata names. 
 
+Internally, all services are given a DNS A record in the format:
+```
+<hostname>.<namespace>.svc.cluster.local
+```
+Internally, all pods are given a DNS A record in the format:
+```
+<hostname>.<subdomainname>.<namespace>.pod.cluster.local
+```
+
+Pod A and Pod B can ping each other without knowing their IPs.
+Enable the hostNetwork and set dnsPolicy according to the below example and Pod A and B can ping each other by their respective hostnames. Note that the default hostname value is 
+
+Pod A yaml
 ```yaml
 apiVersion: v1
 kind: Service
@@ -99,7 +112,7 @@ spec:
           path: "/data/postgresql/"
 ```
 
-
+Pod B yaml
 ```yaml
 apiVersion: v1
 kind: Service
