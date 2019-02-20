@@ -203,4 +203,5 @@ spec:
 ```
 
 Useful Links:  
-https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
+[K8s pod service DNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)  
+[PostgreSQL Master Slave](https://medium.com/@2hamed/replicating-postgres-inside-docker-the-how-to-3244dc2305be)
