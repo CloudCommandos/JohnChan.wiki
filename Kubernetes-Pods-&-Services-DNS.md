@@ -2,7 +2,7 @@ Many publicly available container images are configured to discover services by 
 
 Internally, all services are given a DNS A record in the format:
 ```
-<hostname>.<namespace>.svc.cluster.local
+<service.metadata.name>.<namespace>.svc.cluster.local
 ```
 Internally, all pods are given a DNS A record in the format:
 ```
@@ -10,7 +10,8 @@ Internally, all pods are given a DNS A record in the format:
 ```
 
 Pod A and Pod B can ping each other without knowing their IPs.
-Enable the hostNetwork and set dnsPolicy according to the below example and Pod A and B can ping each other by their respective hostnames. Note that the default hostname value is 
+Enable the hostNetwork and set dnsPolicy according to the below example and Pod A and B can ping each other by their respective service.metadata.name.
+e.g. Pod A pings Pod B with `ping pg-slave` and Pod B pings Pod A with `ping pg-master`.
 
 Pod A yaml
 ```yaml
@@ -94,8 +95,7 @@ spec:
           name: pg-master
         volumeMounts:
         - name: pg-master-persistent-storage
-          mountPath: /var/lib/postgresql/data
-      hostname: pg-master       
+          mountPath: /var/lib/postgresql/data      
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       volumes:
@@ -198,7 +198,6 @@ spec:
         ports:
         - containerPort: 5432
           name: pg-slave
-      hostname: pg-slave
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
 ```
