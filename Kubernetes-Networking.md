@@ -9,6 +9,12 @@ Pods with Hostname and Subdomain configured:
 * Namespace: my-namespace
 * Pod DNS A Record: hostname.svc-1.my-namespace.svc.cluster.local
 
+Pods under Deployments with only Subdomain configured:
+* Deployment metadata name: deploy-1
+* Subdomain : svc-1 (must have Service object with the same name)
+* Namespace: my-namespace
+* Pod DNS A Record: deploy-1-XXXXXXXX.svc-1.my-namespace.svc.cluster.local
+
 Pods under Deployments with Hostname and Subdomain configured:
 * Hostname: hostname
 * Subdomain : svc-1 (must have Service object with the same name)
@@ -17,8 +23,9 @@ Pods under Deployments with Hostname and Subdomain configured:
 
 Pods under Stateful Sets:
 * Stateful Set metadata name: stateful
+* Service metadata name: svc-1
 * Namespace: my-namespace
-* Pod DNS A Record: stateful-0.stateful.my-namespace.svc.cluster.local
+* Pod DNS A Record: stateful-0.svc-1.my-namespace.svc.cluster.local
 
 Useful links:  
 [kubernetes-dns default ndots may affect performance](https://pracucci.com/kubernetes-dns-resolution-ndots-options-and-why-it-may-affect-application-performances.html)
