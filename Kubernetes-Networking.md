@@ -9,6 +9,12 @@ Pods with Hostname and Subdomain configured:
 * Namespace: my-namespace
 * Pod DNS A Record: hostname.svc-1.my-namespace.svc.cluster.local
 
+Pods under Deployments with Hostname and Subdomain configured:
+* Hostname: hostname
+* Subdomain : svc-1 (must have Service object with the same name)
+* Namespace: my-namespace
+* Pod DNS A Record: hostname.svc-1.my-namespace.svc.cluster.local
+
 Pods under Stateful Sets:
 * Stateful Set metadata name: stateful
 * Namespace: my-namespace
