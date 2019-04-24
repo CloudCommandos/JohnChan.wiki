@@ -1,3 +1,5 @@
+Without additional Network Policy in place, all pods are ping-able by their IP and DNS A record within the same K8s cluster.
+
 ### DNS A Record
 All Pods:
 * Pod IP: 10.244.2.135
