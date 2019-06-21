@@ -1,4 +1,4 @@
-This script is tested to work with Kubernetes v1.14.0. The script is written based on the procedures described by [Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way).
+This script is tested to work with Kubernetes v1.14.0. The script is written based on the procedures described in [Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way).
 Use at your own risk!
 
 
