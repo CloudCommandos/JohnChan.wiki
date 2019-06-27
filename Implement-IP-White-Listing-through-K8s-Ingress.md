@@ -63,5 +63,20 @@ backend https-ingress
     default-server inter 10s downinter 5s rise 2 fall 2 slowstart 60s maxconn 250 maxqueue 256 weight 100
         server svr1 10.0.1.103:443 check fall 3 rise 2 send-proxy
         server svr2 10.0.1.104:443 check fall 3 rise 2 send-proxy
+
+# For other tcp protocols (such as mqtt):
+frontend other-tcp-ingress
+    bind 0.0.0.0:51883
+    mode tcp
+    option tcplog
+    default_backend other-tcp-ingress
+backend other-tcp-ingress
+    mode tcp
+    option tcplog
+    option tcp-check
+    balance roundrobin
+    default-server inter 10s downinter 5s rise 2 fall 2 slowstart 60s maxconn 250 maxqueue 256 weight 100
+        server svr1 10.0.1.103:443 check fall 3 rise 2
+        server svr2 10.0.1.104:443 check fall 3 rise 2
 ```
-We are not using X Headers forwarding because https does not support it. X headers forwarding can be applied to http to pass on the source IP, however, Nginx Ingress Controller can only operate either with `real_ip_header X_Forwarded_For` or `real_ip_header proxy_protocol`. Therefore we go with the one that works for both http and https --- Proxy Protocol.
+We are not using X Headers forwarding because https does not support it. X headers forwarding can be applied to http to pass on the source IP, however, Nginx Ingress Controller can only operate either with `real_ip_header X_Forwarded_For` or `real_ip_header proxy_protocol`. Therefore we go with the one that works for both http and https --- Proxy Protocol. For other tcp protocols the `send-proxy` option should be omitted.
