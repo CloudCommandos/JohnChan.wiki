@@ -18,3 +18,15 @@ data:
   use-proxy-protocol: "true"
   proxy-real-ip-cidr: "10.0.1.100, 10.0.1.101, 10.0.1.102"
 ```
+
+## K8s Ingress Configuration
+Add `nginx.ingress.kubernetes.io/whitelist-source-range` into your Kubernetes ingress manifest file with as many CIDRs as such:
+```yaml
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: name-virtual-host-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: "**.**.**.**/32, **.**.**.**/32"
+    ...
+```
