@@ -27,6 +27,6 @@ kind: Ingress
 metadata:
   name: name-virtual-host-ingress
   annotations:
-    nginx.ingress.kubernetes.io/whitelist-source-range: "**.**.**.**/32, **.**.**.**/32"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "1.1.1.1/32, 2.2.2.2/32"
     ...
 ```
