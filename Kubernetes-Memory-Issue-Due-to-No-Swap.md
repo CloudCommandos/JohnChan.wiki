@@ -6,7 +6,12 @@ If your K8s cluster is setup using kubeadm, create the file `/etc/default/kubele
 ```yaml
 KUBELET_EXTRA_ARGS="--fail-swap-on=false"
 ```
-
+**Or if the above method is deprecated**, edit `/var/lib/kubelet/config.yaml`'s failSwapOn option:
+```yaml
+...
+failSwapOn: false
+...
+```
 If your K8s cluster is setup using your own bootstrapping method, put the `--fail-swap-on=false` flag as part of the config in the `/etc/systemd/system/kubelet.service` file as such:
 ```
   cat <<EOF | tee kubelet.service
