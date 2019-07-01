@@ -7,4 +7,30 @@ If your K8s cluster is setup using kubeadm, create the file `/etc/default/kubele
 KUBELET_EXTRA_ARGS="--fail-swap-on=false"
 ```
 
-If your K8s cluster is setup using your own bootstrapping method, put the `--fail-swap-on=false` flag as part of the config in the `/etc/systemd/system/kubelet.service` file
+If your K8s cluster is setup using your own bootstrapping method, put the `--fail-swap-on=false` flag as part of the config in the `/etc/systemd/system/kubelet.service` file as such:
+```
+  cat <<EOF | tee kubelet.service
+[Unit]
+Description=Kubernetes Kubelet
+Documentation=https://github.com/kubernetes/kubernetes
+After=containerd.service
+Requires=containerd.service
+
+[Service]
+ExecStart=/usr/local/bin/kubelet \\
+  --config=/var/lib/kubelet/kubelet-config.yaml \\
+  --container-runtime=remote \\
+  --container-runtime-endpoint=unix:///var/run/containerd/containerd.sock \\
+  --image-pull-progress-deadline=2m \\
+  --kubeconfig=/var/lib/kubelet/kubeconfig \\
+  --network-plugin=cni \\
+  --register-node=true \\
+  --fail-swap-on=false \\
+  --v=2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+```
