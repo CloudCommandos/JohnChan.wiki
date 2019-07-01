@@ -34,3 +34,9 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 ```
+
+Then restart kubelet:
+```bash
+systemctl daemon-reload
+systemctl restart kubelet.service
+```
