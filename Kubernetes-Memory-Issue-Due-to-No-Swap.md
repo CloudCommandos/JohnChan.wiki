@@ -35,6 +35,8 @@ WantedBy=multi-user.target
 EOF
 ```
 
+Also enable swap on boot-up by editing `/etc/fstab' accordingly. This will not be covered here.
+
 Then restart kubelet:
 ```bash
 systemctl daemon-reload
