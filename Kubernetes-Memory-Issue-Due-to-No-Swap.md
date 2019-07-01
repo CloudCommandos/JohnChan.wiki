@@ -35,7 +35,7 @@ WantedBy=multi-user.target
 EOF
 ```
 
-Also enable swap on boot-up by editing `/etc/fstab' accordingly. This will not be covered here.
+Also enable swap on boot-up by editing `/etc/fstab' accordingly. This is not covered here.
 
 Then restart kubelet:
 ```bash
