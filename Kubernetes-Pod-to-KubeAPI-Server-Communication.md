@@ -2,8 +2,30 @@ All pods are run with service accounts. As of now (06-08-2019) each pod can only
 
 ### Specifying Service Account for a Pod
 Use the `serviceAccountName` property to specify which service account to use. Kubernetes will use the service account matching the specified name under the pod's namespace.
-```yaml
 
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: my-namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.7.9
+          imagePullPolicy: IfNotPresent
+      serviceAccountName: your-service-account-name
 ```
 
 ## Service Accounts
