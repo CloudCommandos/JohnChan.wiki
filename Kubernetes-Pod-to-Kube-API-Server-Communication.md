@@ -104,7 +104,7 @@ The K8s internal DNS record for the Kube API Server is `kubernetes.default.svc.c
 ```bash
 curl -ik --header "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://kubernetes.default.svc.cluster.local/api
 ```
-Refer to [Kubernetes API Reference Docs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.14/#-strong-workloads-apis-strong-)
+Refer to [Kubernetes API Reference Docs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.14/#-strong-workloads-apis-strong-) for details on the available APIs.
 
 ### Using Kubectl
 There are container images in Docker Hub with pre-installed kubectl that you can use. Just run the pod using a service account that has the appropriate permissions. If you want to build your own container image with pre-installed kubectl you can use this Dockerfile:
