@@ -1,3 +1,5 @@
+For some use cases we would want to get our K8s cluster information or make changes to it from within a pod. This article will show you how to do that!
+
 All pods are run with service accounts. As of now (06-08-2019) each pod can only run with one service account. If a service account is not specified for a pod, the default service account of the pod's namespace will be used. All namespaces have default service accounts that are created along with the namespaces.
 
 ### Creating a Service Account
@@ -93,4 +95,17 @@ spec:
       serviceAccountName: your-service-account-name
 ```
 
+### How is a Service Account Related to a Pod?
+When a service account is created, a corresponding secret will also be created. This secret contains the CA certificate of the cluster, the namespace of the service account, and a token. When a pod is created, the corresponding service account's secret contents will be copied into the pod at /var/run/secrets/kubernetes.io/serviceaccount/.
+
+### How to Query the Kube API Server From Within a Pod?
+#### Using REST API
+The K8s internal DNS record for the Kube API Server is `kubernetes.default.svc.cluster.local`. All pods can use their service account token to query the Kube API Server's REST API. Below is an example https request made from within a pod to get the cluster's API information.
+```bash
+curl -ik --header "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://kubernetes.default.svc.cluster.local/api
+```
+Refer to [Kubernetes API Reference Docs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.14/#-strong-workloads-apis-strong-)
+
+#### Using Kubectl
+There are container images in Docker Hub with pre-installed kubectl that you can use to 
 
