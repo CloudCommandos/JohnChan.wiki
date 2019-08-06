@@ -107,5 +107,16 @@ curl -ik --header "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/se
 Refer to [Kubernetes API Reference Docs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.14/#-strong-workloads-apis-strong-)
 
 #### Using Kubectl
-There are container images in Docker Hub with pre-installed kubectl that you can use to 
+There are container images in Docker Hub with pre-installed kubectl that you can use. Just run the pod using a service account that has the appropriate permissions. If you want to build your own container image with pre-installed kubectl you can use this Dockerfile:
+
+```yaml
+FROM bash:4
+RUN apk --no-cache add gettext ca-certificates openssl \
+    && wget https://github.com/Yelp/dumb-init/releases/download/v1.2.0/dumb-init_1.2.0_amd64 -O /usr/local/bin/dumb-init \
+    && wget https://storage.googleapis.com/kubernetes-release/release/v1.14.1/bin/linux/amd64/kubectl -O /usr/local/bin/kubectl \
+    && chmod a+x /usr/local/bin/kubectl /usr/local/bin/dumb-init \
+    && apk --no-cache del ca-certificates openssl
+ENTRYPOINT ["/usr/local/bin/dumb-init","--","/usr/local/bin/docker-entrypoint.sh"]
+CMD ["/bin/bash","-c","while true; do sleep 30; echo sleeping; done;"]
+```
 
