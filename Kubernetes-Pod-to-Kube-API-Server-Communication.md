@@ -2,7 +2,7 @@ For some use cases we would want to get our K8s cluster information or make chan
 
 All pods are run with service accounts. As of now (06-08-2019) each pod can only run with one service account. If a service account is not specified for a pod, the default service account of the pod's namespace will be used. All namespaces have default service accounts that are created along with the namespaces.
 
-### Creating a Service Account
+## Creating a Service Account
 Creating a service account is easy. However, most likely you'll need to give specific permissions to the new service account for it to serve its purpose. Create Role, ClusterRole, RoleBinding, and/or ClusterRoleBinding based on your needs. The declaration below shows a ClusterRole that includes some of the permissions already granted by the Role just as an example.
 
 ```yaml
@@ -67,7 +67,7 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 ```
 
-### Specifying Service Account for a Pod
+## Specifying Service Account for a Pod
 Use the `serviceAccountName` property to specify which service account to use. Kubernetes will use the service account matching the specified name under the pod's namespace.
 
 ```yaml
@@ -95,18 +95,18 @@ spec:
       serviceAccountName: your-service-account-name
 ```
 
-### How is a Service Account Related to a Pod?
+## How is a Service Account Related to a Pod?
 When a service account is created, a corresponding secret will also be created. This secret contains the CA certificate of the cluster, the namespace of the service account, and a token. When a pod is created, the corresponding service account's secret contents will be copied into the pod at /var/run/secrets/kubernetes.io/serviceaccount/.
 
-### How to Query the Kube API Server From Within a Pod?
-#### Using REST API
+## How to Query the Kube API Server From Within a Pod?
+### Using REST API
 The K8s internal DNS record for the Kube API Server is `kubernetes.default.svc.cluster.local`. All pods can use their service account token to query the Kube API Server's REST API. Below is an example https request made from within a pod to get the cluster's API information.
 ```bash
 curl -ik --header "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://kubernetes.default.svc.cluster.local/api
 ```
 Refer to [Kubernetes API Reference Docs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.14/#-strong-workloads-apis-strong-)
 
-#### Using Kubectl
+### Using Kubectl
 There are container images in Docker Hub with pre-installed kubectl that you can use. Just run the pod using a service account that has the appropriate permissions. If you want to build your own container image with pre-installed kubectl you can use this Dockerfile:
 
 ```yaml
