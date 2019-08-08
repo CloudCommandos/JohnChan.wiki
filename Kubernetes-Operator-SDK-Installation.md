@@ -6,7 +6,6 @@ Install Dep
 ```bash
 curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
 ```
-
 Install Golang
 ```bash
 wget https://dl.google.com/go/go1.12.7.linux-amd64.tar.gz
@@ -18,17 +17,25 @@ nano $HOME/.profile
 #  export GOPATH=$HOME/go
 #  export PATH=$PATH:$(go env GOPATH)/bin
 ```
-
-
 Clone Kubernetes Operator SDK Repository
 ```bash
 mkdir -p $GOPATH/src/github.com/operator-framework
-git clone https://github.com/operator-framework/operator-sdk $GOPATH/src/github.com/operator-framework
+git clone https://github.com/operator-framework/operator-sdk $GOPATH/src/github.com/operator-framework/operator-sdk
 ```
 
-
-Clone Kubernetes Repository
+## Creating a New Operator
 ```bash
-mkdir -p $GOPATH/src/k8s.io
-git clone git://github.com/kubernetes/kubernetes $GOPATH/src/k8s.io/kubernetes
+cd $GOPATH/src
+export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
+operator-sdk new your-operator-project-name
+```
+Install Dependencies of your project
+```bash
+cd $GOPATH/src/your-operator-project-name
+dep init -gopath -v
+```
+Build your operator
+```bash
+cd $GOPATH/src/your-operator-project-name
+operator-sdk build repository-name/image-name:image-version
 ```
