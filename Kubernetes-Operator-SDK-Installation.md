@@ -23,7 +23,8 @@ mkdir -p $GOPATH/src/github.com/operator-framework
 git clone https://github.com/operator-framework/operator-sdk $GOPATH/src/github.com/operator-framework/operator-sdk
 ```
 
-## Creating a New Operator
+---
+## Create a New Operator
 ```bash
 cd $GOPATH/src
 export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
