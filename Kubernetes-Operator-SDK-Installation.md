@@ -2,7 +2,7 @@ This guide walks you through the steps required to set up Kubernetes Operator SD
 
 ---
 ## Install Dependencies
-###Install Golang
+### Install Golang
 ```bash
 wget https://dl.google.com/go/go1.12.7.linux-amd64.tar.gz
 tar -C $HOME -xzf /home/nikhita/Downloads/go1.12.7.linux-amd64.tar.gz
