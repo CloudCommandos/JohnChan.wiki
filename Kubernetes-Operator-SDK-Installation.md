@@ -25,12 +25,13 @@ git clone https://github.com/operator-framework/operator-sdk $GOPATH/src/github.
 
 ---
 ## Create a New Operator
+Create new project
 ```bash
 cd $GOPATH/src
 export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
 operator-sdk new your-operator-project-name
 ```
-Install Dependencies of your project
+Install dependencies of your project
 ```bash
 cd $GOPATH/src/your-operator-project-name
 dep init -gopath -v
