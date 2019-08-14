@@ -15,7 +15,7 @@ Modify environment variables using your user's '.profile'
 ```bash
 nano $HOME/.profile
 #  export GOPATH=$HOME/go
-#  export PATH=$PATH:$(go env GOPATH)/bin
+#  export PATH=$PATH:$(/root/go/bin/go env GOPATH)/bin
 ```
 Clone Kubernetes Operator SDK Repository
 ```bash
