@@ -40,5 +40,6 @@ operator-sdk add controller --api-version=example.com/v1alpha1 --kind=Examplekin
 Build your operator
 ```bash
 cd $GOPATH/src/your-operator-project-name
+go mod vendor
 operator-sdk build repository-name/image-name:image-version
 ```
