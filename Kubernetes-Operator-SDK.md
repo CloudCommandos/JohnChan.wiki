@@ -44,7 +44,8 @@ go mod vendor
 operator-sdk build repository-name/image-name:image-version
 ```
 
-DEBUG
+---
+DEBUG  
 If your building process runs into errors, the following are some fixes:
-file: ./vendor/contrib.go.opencensus.io/exporter/ocagent/ocagent.go
-Change `alwaysSample := csamp.Decision == true` to `alwaysSample := csamp.Decision == tracepb.ConstantSampler_ALWAYS_ON`
+  
+files under contrib.go.opencensus.io/exporter/ocagent refer to https://github.com/census-ecosystem/opencensus-go-exporter-ocagent for the latest version.
