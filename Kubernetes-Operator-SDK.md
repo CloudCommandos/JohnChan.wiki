@@ -8,8 +8,8 @@ curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
 ```
 Install Golang
 ```bash
-wget https://dl.google.com/go/go1.12.7.linux-amd64.tar.gz
-tar -C $HOME -xzf /home/nikhita/Downloads/go1.12.7.linux-amd64.tar.gz
+wget https://dl.google.com/go/go1.12.8.linux-amd64.tar.gz
+tar -C $HOME -xzf go1.12.8.linux-amd64.tar.gz
 ```
 Modify environment variables using your user's '.profile'
 ```bash
