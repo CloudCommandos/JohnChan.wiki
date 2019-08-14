@@ -35,7 +35,7 @@ operator-sdk new --dep-manager=dep your-operator-project-name
 ```
 ```bash
 operator-sdk add api --api-version=example.com/v1alpha1 --kind=Examplekind
-
+operator-sdk add controller --api-version=example.com/v1alpha1 --kind=Examplekind
 ```
 ```
 Build your operator
