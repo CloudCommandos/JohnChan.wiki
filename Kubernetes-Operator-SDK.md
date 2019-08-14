@@ -21,6 +21,8 @@ Clone Kubernetes Operator SDK Repository
 ```bash
 mkdir -p $GOPATH/src/github.com/operator-framework
 git clone https://github.com/operator-framework/operator-sdk $GOPATH/src/github.com/operator-framework/operator-sdk
+cd $GOPATH/src/github.com/operator-framework/operator-sdk
+make install
 ```
 
 ---
