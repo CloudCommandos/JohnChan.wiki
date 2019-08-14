@@ -43,3 +43,8 @@ cd $GOPATH/src/your-operator-project-name
 go mod vendor
 operator-sdk build repository-name/image-name:image-version
 ```
+
+DEBUG
+If your building process runs into errors, the following are some fixes:
+file: ./vendor/contrib.go.opencensus.io/exporter/ocagent/ocagent.go
+Change `alwaysSample := csamp.Decision == true` to `alwaysSample := csamp.Decision == tracepb.ConstantSampler_ALWAYS_ON`
