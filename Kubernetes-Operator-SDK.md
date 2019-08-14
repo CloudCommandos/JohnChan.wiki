@@ -29,7 +29,7 @@ Create new project
 ```bash
 cd $GOPATH/src
 export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
-operator-sdk new your-operator-project-name
+operator-sdk new --dep-manager=dep your-operator-project-name
 ```
 Install dependencies of your project
 ```bash
