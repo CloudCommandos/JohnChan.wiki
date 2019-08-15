@@ -2,10 +2,6 @@ This guide walks you through the steps required to set up Kubernetes Operator SD
 
 ---
 ## Install Dependencies
-Install Dep
-```bash
-curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-```
 Install Golang
 ```bash
 wget https://dl.google.com/go/go1.12.8.linux-amd64.tar.gz
@@ -16,6 +12,10 @@ Modify environment variables using your user's '.profile'
 nano $HOME/.profile
 #  export GOPATH=$HOME/go
 #  export PATH=$PATH:$(/root/go/bin/go env GOPATH)/bin
+```
+Install Dep
+```bash
+curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
 ```
 Clone Kubernetes Operator SDK Repository
 ```bash
