@@ -31,7 +31,7 @@ Create new project
 ```bash
 cd $GOPATH/src
 export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
-operator-sdk new --dep-manager=dep your-operator-project-name
+operator-sdk new your-operator-project-name
 ```
 ```bash
 operator-sdk add api --api-version=example.com/v1alpha1 --kind=Examplekind
