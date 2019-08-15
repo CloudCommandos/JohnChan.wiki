@@ -37,6 +37,11 @@ operator-sdk new your-operator-project-name
 operator-sdk add api --api-version=example.com/v1alpha1 --kind=Examplekind
 operator-sdk add controller --api-version=example.com/v1alpha1 --kind=Examplekind
 ```
+Before you build your operator, run these
+```bash
+operator-sdk generate k8s
+operator-sdk generate openapi
+```
 Build your operator
 ```bash
 cd $GOPATH/src/your-operator-project-name
