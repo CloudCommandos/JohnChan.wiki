@@ -11,6 +11,7 @@ Modify environment variables using your user's '.profile'
 ```bash
 nano $HOME/.profile
 #  export GOPATH=$HOME/go
+#  export GOROOT=$HOME/go
 #  export PATH=$PATH:$(/root/go/bin/go env GOPATH)/bin
 ```
 Install Dep
