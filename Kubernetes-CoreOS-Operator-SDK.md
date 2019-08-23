@@ -9,7 +9,7 @@ tar -C $HOME -xzf go1.12.8.linux-amd64.tar.gz
 ```
 Modify environment variables using your user's '.profile'
 ```bash
-mkdir -p $HOME/goproj
+mkdir -p $HOME/goproj/src
 nano $HOME/.profile
 #  export GOPATH=$HOME/goproj
 #  export GOROOT=$HOME/go
@@ -31,7 +31,7 @@ make install
 ## Create a New Operator
 Create new project
 ```bash
-cd $GOPATH
+cd $GOPATH/src
 export GO111MODULE=on   #or make permanent with echo 'export GO111MODULE=on' >> $HOME/.profile
 operator-sdk new your-operator-project-name
 ```
@@ -46,7 +46,7 @@ operator-sdk generate openapi
 ```
 Build your operator
 ```bash
-cd $GOPATH/your-operator-project-name
+cd $GOPATH/src/your-operator-project-name
 go mod vendor
 operator-sdk build repository-name/image-name:image-version
 ```
