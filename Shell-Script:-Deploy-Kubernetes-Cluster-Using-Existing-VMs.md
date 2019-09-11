@@ -32,6 +32,7 @@ K8S_CLUSTER_NAME="kubernetes"
 K8S_VERSION="1.14.3"
 CRICTL_VERSION="1.14.0"
 CLUSTER_CIDR="10.96.0.0/12"
+CLUSTER_DNS_IP="10.96.0.10"
 POD_CIDR="10.244.0.0/16"
 K8S_PUBLIC_IP="111.223.106.169"
 K8S_PUBLIC_PORT="60443"
@@ -1035,7 +1036,7 @@ authorization:
   mode: Webhook
 clusterDomain: "cluster.local"
 clusterDNS:
-  - "10.96.0.10"
+  - "${CLUSTER_DNS_IP}"
 podCIDR: "${POD_CIDR}"
 resolvConf: "/etc/resolv.conf"
 runtimeRequestTimeout: "15m"
@@ -1500,7 +1501,7 @@ authorization:
   mode: Webhook
 clusterDomain: "cluster.local"
 clusterDNS:
-  - "10.96.0.10"
+  - "${CLUSTER_DNS_IP}"
 podCIDR: "${POD_CIDR}"
 resolvConf: "/etc/resolv.conf"
 runtimeRequestTimeout: "15m"
@@ -1647,6 +1648,26 @@ done
 
 
 #########################################################################################################################
+#CHECK MASTERS JOINED CLUSTER
+allChecked="0"
+while [[ "$allChecked" == "0" ]]
+do
+  allChecked="1"
+  for nodename in ${K8S_MASTER_NODES[*]}
+  do
+    result=$(ssh ${K8S_MASTER_NODES[0]} "kubectl get nodes | grep -q \"^${nodename} \" || echo not found")
+    if [[ "$result" == "" ]]
+    then
+      echo -e "${COLOUR1}Master ${COLOUR2}${nodename}${COLOUR1} is in cluster${NC}"
+    else
+      echo -e "${COLOUR1}Master ${COLOUR2}${nodename}${COLOUR1} is NOT in cluster! Restarting kubelet ...${NC}"
+      allChecked="0"
+      ssh ${nodename} "systemctl restart kubelet"
+      sleep 3s
+    fi
+  done
+done
+
 #LABEL AND TAINT MASTERS
 for nodename in ${K8S_MASTER_NODES[*]}
 do
@@ -1669,9 +1690,33 @@ do
       echo -e "${COLOUR1}Worker ${COLOUR2}${nodename}${COLOUR1} is NOT in cluster! Restarting kubelet ...${NC}"
       allChecked="0"
       ssh ${nodename} "systemctl restart kubelet"
-      sleep 2s
+      sleep 3s
     fi
   done
 done
+
+#########################################################################################################################
+#DEPLOY DNS Cluster Add-on
+
+mkdir -p $K8S_TEMPDIR
+cd $K8S_TEMPDIR
+{
+  component="coredns.yaml"
+  if [ -f "$component" ]
+  then
+    echo -e "${COLOUR1}${component} already exists${NC}"
+  else
+    echo -e "${COLOUR1}downloading ${component} ...${NC}"
+    wget -q --show-progress --https-only --timestamping \
+      "https://storage.googleapis.com/kubernetes-the-hard-way/${component}"
+  fi
+
+  sed -i "/ clusterIP: /c\  clusterIP: ${CLUSTER_DNS_IP}" ${component}
+  echo -e "${COLOUR1}applying coredns as cluster DNS ...${NC}"
+  scp -p ${component} ${K8S_MASTER_NODES[0]}:~/
+  ssh ${K8S_MASTER_NODES[0]} "kubectl apply -f ${component}"
+}
+
+echo -e "${COLOUR1}ALL DONE!${NC}"
 
 ```
