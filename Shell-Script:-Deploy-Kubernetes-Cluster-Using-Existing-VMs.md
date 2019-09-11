@@ -12,13 +12,15 @@ usage:
 
 deploy_k8s.sh:
 ```bash
+#!/bin/bash
+
 #colours
 COLOUR1='\033[1;33m'
 COLOUR2='\033[1;36m'
 NC='\033[1;37m'
 
 #directory settings
-BASEDIR="/root/scripts/deploy_k8s"
+BASEDIR="/mnt/shares/bash/deploy_k8s"
 CUSTOM_SETTINGS_FILE="$BASEDIR/settings"
 CA_CONFIGDIR="$BASEDIR/ca_config"
 CERTDIR="$BASEDIR/certs"
@@ -27,11 +29,14 @@ ETCD_TEMPDIR="$BASEDIR/etcd_temp"
 
 #k8s cluster settings
 K8S_CLUSTER_NAME="kubernetes"
-K8S_VERSION="1.14.0"
-K8S_PUBLIC_IP="10.142.6.10"
+K8S_VERSION="1.14.3"
+CRICTL_VERSION="1.14.0"
 CLUSTER_CIDR="10.96.0.0/12"
 POD_CIDR="10.244.0.0/16"
-K8S_CONTROL_PLANE_URL="https://${K8S_PUBLIC_IP}:6443"
+K8S_PUBLIC_IP="111.223.106.169"
+K8S_PUBLIC_PORT="60443"
+K8S_CONTROL_PLANE_VIP="10.0.1.99"
+K8S_CONTROL_PLANE_URL="https://${K8S_CONTROL_PLANE_VIP}:${K8S_PUBLIC_PORT}"
 
 K8S_WORKER_NODES=("kube3" "kube4" "kube5" "kube6" "kube7")
 K8S_WORKER_INTERNAL_IP=("10.0.1.103" "10.0.1.104" "10.0.1.105" "10.0.1.106" "10.0.1.107")
@@ -313,6 +318,45 @@ cat > service-account-csr.json <<EOF
 }
 EOF
 
+##Generate K8s Etcd Node Certificate Signing Requests
+cat > etcd-node-csr.json <<EOF
+{
+  "CN": "etcd",
+  "key": {
+    "algo": "rsa",
+    "size": 2048
+  },
+  "names": [
+    {
+      "C": "SG",
+      "L": "SG",
+      "O": "Kubernetes",
+      "OU": "$K8S_CLUSTER_NAME",
+      "ST": "SINGAPORE"
+    }
+  ]
+}
+EOF
+
+##Generate K8s Etcd client Certificate Signing Requests
+cat > etcd-client-csr.json <<EOF
+{
+  "CN": "kubernetes",
+  "key": {
+    "algo": "rsa",
+    "size": 2048
+  },
+  "names": [
+    {
+      "C": "SG",
+      "L": "SG",
+      "O": "Kubernetes",
+      "OU": "$K8S_CLUSTER_NAME",
+      "ST": "SINGAPORE"
+    }
+  ]
+}
+EOF
 
 ###################################################################################################
 #GENERATE CERTIFICATES
@@ -356,7 +400,35 @@ do
           $CA_CONFIGDIR/${component}-csr.json | cfssljson -bare ${component}
 done
 
-##Generate API Server Certificate
+##Generate Etcd Node Certificates
+tmpHostnameStr=''
+for item in ${K8S_ETCD_INTERNAL_IP[*]}
+do
+  if [ "$tmpHostnameStr" == '' ]
+  then
+    tmpHostnameStr="${item}"
+  else
+    tmpHostnameStr="${item},${tmpHostnameStr}"
+  fi
+done
+for item in ${K8S_ETCD_NODES[*]}
+do
+  if [ "$tmpHostnameStr" == '' ]
+  then
+    tmpHostnameStr="${item}"
+  else
+    tmpHostnameStr="${item},${tmpHostnameStr}"
+  fi
+done
+for ((i=0; i<${#K8S_ETCD_NODES[@]};++i))
+do
+  echo -e "${COLOUR1}generating ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} etcd node certificate ...${NC}"
+  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+      -hostname=${tmpHostnameStr} \
+          $CA_CONFIGDIR/etcd-node-csr.json | cfssljson -bare ${K8S_ETCD_NODES[$i]}-etcd-node
+done
+
+##Generate API Server && Etcd Client Certificate
 tmpHostnameStr=''
 for item in ${K8S_MASTER_INTERNAL_IP[*]}
 do
@@ -376,12 +448,16 @@ do
     tmpHostnameStr="${item},${tmpHostnameStr}"
   fi
 done
+
 echo "$tmpHostnameStr"
 echo -e "${COLOUR1}generating ${COLOUR2}API Server${COLOUR1} certificate ...${NC}"
 cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-    -hostname=10.96.0.1,10.244.0.1,${tmpHostnameStr},${K8S_PUBLIC_IP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
+    -hostname=10.96.0.1,10.244.0.1,${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
 	$CA_CONFIGDIR/kubernetes-csr.json | cfssljson -bare kubernetes
-
+echo -e "${COLOUR1}generating ${COLOUR2}Etcd Client${COLOUR1} certificate ...${NC}"
+cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+    -hostname=10.96.0.1,10.244.0.1,${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
+        $CA_CONFIGDIR/etcd-client-csr.json | cfssljson -bare etcd-client
 
 ###################################################################################################
 #GENERATE KUBERNETES CONFIGURATION FILES
@@ -575,6 +651,7 @@ do
     $CERTDIR/kube-controller-manager-key.pem $CERTDIR/kube-controller-manager.pem \
     $CERTDIR/service-account-key.pem $CERTDIR/service-account.pem \
     $CERTDIR/${nodename}-key.pem $CERTDIR/$nodename.pem \
+    $CERTDIR/etcd-client-key.pem $CERTDIR/etcd-client.pem \
     $K8S_TEMPDIR/admin.kubeconfig $K8S_TEMPDIR/kube-controller-manager.kubeconfig $K8S_TEMPDIR/kube-scheduler.kubeconfig \
     $K8S_TEMPDIR/$nodename.kubeconfig $K8S_TEMPDIR/kube-proxy.kubeconfig \
     $K8S_TEMPDIR/encryption-config.yaml \
@@ -584,7 +661,9 @@ done
 for nodename in ${K8S_ETCD_NODES[*]}
 do
   echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-  scp -p $CERTDIR/ca.pem $CERTDIR/kubernetes-key.pem $CERTDIR/kubernetes.pem $nodename:~/
+  scp -p $CERTDIR/ca.pem \
+    $CERTDIR/etcd-client-key.pem $CERTDIR/etcd-client.pem \
+    $CERTDIR/${nodename}-etcd-node-key.pem $CERTDIR/${nodename}-etcd-node.pem $nodename:~/
 done
 ########################################################################################################################
 #CONFIGURE ETCD CLUSTER
@@ -613,9 +692,18 @@ do
   if [[ "$FIRST_RUN" == '1' ]]
   then
     echo -e "${COLOUR1}deleting old etcd on ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
-    ssh ${K8S_ETCD_NODES[$i]} "systemctl stop etcd; rm -rf /etc/etcd /var/lib/etcd; mkdir -p /etc/etcd /var/lib/etcd && cp ~/ca.pem ~/kubernetes-key.pem ~/kubernetes.pem /etc/etcd/"
+    ssh ${K8S_ETCD_NODES[$i]} "systemctl stop etcd; \
+      rm -rf /etc/etcd /var/lib/etcd; \
+        mkdir -p /etc/etcd /var/lib/etcd \
+          && cp ~/ca.pem ~/etcd-client-key.pem ~/etcd-client.pem /etc/etcd/ \
+            && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node-key.pem /etc/etcd/etcd-node-key.pem \
+              && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node.pem /etc/etcd/etcd-node.pem"
   else
-    ssh ${K8S_ETCD_NODES[$i]} "systemctl stop etcd; mkdir -p /etc/etcd /var/lib/etcd && cp ~/ca.pem ~/kubernetes-key.pem ~/kubernetes.pem /etc/etcd/"
+    ssh ${K8S_ETCD_NODES[$i]} "systemctl stop etcd; \
+      mkdir -p /etc/etcd /var/lib/etcd \
+        && cp ~/ca.pem ~/etcd-client-key.pem ~/etcd-client.pem /etc/etcd/ \
+          && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node-key.pem /etc/etcd/etcd-node-key.pem \
+            && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node.pem /etc/etcd/etcd-node.pem"
   fi
   echo -e "${COLOUR1}copying new etcd to ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
   scp -p etcd-v3.3.9-linux-amd64/etcd* ${K8S_ETCD_NODES[$i]}:/usr/local/bin/
@@ -627,10 +715,10 @@ Documentation=https://github.com/coreos
 [Service]
 ExecStart=/usr/local/bin/etcd \\
   --name ${K8S_ETCD_NODES[$i]} \\
-  --cert-file=/etc/etcd/kubernetes.pem \\
-  --key-file=/etc/etcd/kubernetes-key.pem \\
-  --peer-cert-file=/etc/etcd/kubernetes.pem \\
-  --peer-key-file=/etc/etcd/kubernetes-key.pem \\
+  --cert-file=/etc/etcd/etcd-client.pem \\
+  --key-file=/etc/etcd/etcd-client-key.pem \\
+  --peer-cert-file=/etc/etcd/etcd-node.pem \\
+  --peer-key-file=/etc/etcd/etcd-node-key.pem \\
   --trusted-ca-file=/etc/etcd/ca.pem \\
   --peer-trusted-ca-file=/etc/etcd/ca.pem \\
   --peer-client-cert-auth \\
@@ -658,6 +746,11 @@ done
 
 ####################################################################################################################################
 #PROVISION KUBERNETES CONTROL PLANE
+for ((i=0; i<${#K8S_MASTER_NODES[@]};++i))
+do
+  echo -e "${COLOUR1}stopping kubelet, kube-proxy, containerd for ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
+  ssh ${K8S_MASTER_NODES[$i]} "systemctl stop kubelet kube-proxy containerd"
+done
 
 cd $K8S_TEMPDIR
 ##download master binaries
@@ -673,14 +766,14 @@ do
   chmod +x $component
 done
 {
-  component="crictl-v${K8S_VERSION}-linux-amd64.tar.gz"
+  component="crictl-v${CRICTL_VERSION}-linux-amd64.tar.gz"
   if [ -f "${component}" ]
     then
       echo -e "${COLOUR1}${component} already exists${NC}"
     else
       echo -e "${COLOUR1}downloading ${component} binary ...${NC}"
       wget -q --show-progress --https-only --timestamping \
-        "https://github.com/kubernetes-sigs/cri-tools/releases/download/v${K8S_VERSION}/${component}"
+        "https://github.com/kubernetes-sigs/cri-tools/releases/download/v${CRICTL_VERSION}/${component}"
   fi
   mkdir -p crictl
   tar -xvf $component -C crictl
@@ -788,6 +881,8 @@ do
           kube-scheduler.pem \
           kube-controller-manager-key.pem \
           kube-controller-manager.pem \
+          etcd-client-key.pem \
+          etcd-client.pem \
           encryption-config.yaml \
         /var/lib/kubernetes/ \
       && mv ${K8S_MASTER_NODES[$i]}-key.pem ${K8S_MASTER_NODES[$i]}.pem /var/lib/kubelet"
@@ -825,12 +920,17 @@ ExecStart=/usr/local/bin/kube-apiserver \\
   --enable-admission-plugins=NamespaceLifecycle,NodeRestriction,LimitRanger,ServiceAccount,DefaultStorageClass,ResourceQuota \\
   --enable-swagger-ui=true \\
   --etcd-cafile=/var/lib/kubernetes/ca.pem \\
-  --etcd-certfile=/var/lib/kubernetes/kubernetes.pem \\
-  --etcd-keyfile=/var/lib/kubernetes/kubernetes-key.pem \\
+  --etcd-certfile=/var/lib/kubernetes/etcd-client.pem \\
+  --etcd-keyfile=/var/lib/kubernetes/etcd-client-key.pem \\
   --etcd-servers=${etcdClusterStr} \\
   --event-ttl=1h \\
   --requestheader-client-ca-file=/var/lib/kubernetes/ca.pem \\
-  --requestheader-allowed-names="" \\
+  --requestheader-allowed-names=aggregator \\
+  --requestheader-extra-headers-prefix=X-Remote-Extra- \\
+  --requestheader-group-headers=X-Remote-Group \\
+  --requestheader-username-headers=X-Remote-User \\
+  --proxy-client-cert-file=/var/lib/kubernetes/kubernetes.pem \\
+  --proxy-client-key-file=/var/lib/kubernetes/kubernetes-key.pem \\
   --experimental-encryption-provider-config=/var/lib/kubernetes/encryption-config.yaml \\
   --kubelet-certificate-authority=/var/lib/kubernetes/ca.pem \\
   --kubelet-client-certificate=/var/lib/kubernetes/kubernetes.pem \\
@@ -840,7 +940,7 @@ ExecStart=/usr/local/bin/kube-apiserver \\
   --service-account-key-file=/var/lib/kubernetes/service-account.pem \\
   --secure-port=6443 \\
   --service-cluster-ip-range=${CLUSTER_CIDR} \\
-  --service-node-port-range=80-32767 \\
+  --service-node-port-range=80-65535 \\
   --tls-cert-file=/var/lib/kubernetes/kubernetes.pem \\
   --tls-private-key-file=/var/lib/kubernetes/kubernetes-key.pem \\
   --v=2
@@ -999,6 +1099,9 @@ EOF
   echo -e "${COLOUR1}configuring containerd for ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
   cat << EOF | tee config.toml
 [plugins]
+  [plugins.cri]
+  # stream_server_address is the ip address streaming server is listening on.
+  stream_server_address = "127.0.0.1"
   [plugins.cri.containerd]
     snapshotter = "overlayfs"
     [plugins.cri.containerd.default_runtime]
@@ -1083,6 +1186,7 @@ done
 
 ##############################################################################################################################
 #SETUP HTTP HEALTH CHECKS
+sleep 2s
 
 cd $K8S_TEMPDIR
 
@@ -1151,18 +1255,17 @@ ssh ${K8S_MASTER_NODES[0]} "kubectl apply --kubeconfig admin.kubeconfig -f ~/API
 
 #use this to check if secrets are encrypted inside etcd
 echo -e "${COLOUR1}check that secret is encrypted at rest in etcd with aescbc:v1:key1${NC}"
-ssh ${K8S_MASTER_NODES[0]} "kubectl create secret generic test --from-literal=test=test -n default && ETCDCTL_API=3 etcdctl get /registry/secrets/default/test \
+ssh ${K8S_MASTER_NODES[0]} "kubectl create secret generic test --from-literal=test=test -n default; ETCDCTL_API=3 etcdctl get /registry/secrets/default/test \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/etcd/ca.pem \
-  --cert=/etc/etcd/kubernetes.pem \
-  --key=/etc/etcd/kubernetes-key.pem \
+  --cert=/etc/etcd/etcd-client.pem \
+  --key=/etc/etcd/etcd-client-key.pem \
   | hexdump -C \
   && kubectl delete secret test -n default \
 "
 
 echo -e "${COLOUR1}checking Kubernetes Version:${NC}"
-curl --cacert $CERTDIR/ca.pem https://${K8S_PUBLIC_IP}:6443/version
-
+curl --cacert $CERTDIR/ca.pem https://${K8S_CONTROL_PLANE_VIP}:${K8S_PUBLIC_PORT}/version
 
 #########################################################################################################################
 #PROVISION KUBERNETES WORKER NODES
@@ -1185,6 +1288,8 @@ do
       /var/run/kubernetes \
       /etc/containerd \
   "
+  echo -e "${COLOUR1}stopping kubelet, kube-proxy, containerd... ${NC}"
+  ssh ${nodename} "systemctl stop kubelet kube-proxy containerd"
 done
 
 ##download worker binaries
@@ -1207,14 +1312,14 @@ do
   done
 done
 {
-  component="crictl-v${K8S_VERSION}-linux-amd64.tar.gz"
+  component="crictl-v${CRICTL_VERSION}-linux-amd64.tar.gz"
   if [ -f "${component}" ]
     then
       echo -e "${COLOUR1}${component} already exists${NC}"
     else
       echo -e "${COLOUR1}downloading ${component} binary ...${NC}"
       wget -q --show-progress --https-only --timestamping \
-        "https://github.com/kubernetes-sigs/cri-tools/releases/download/v${K8S_VERSION}/${component}"
+        "https://github.com/kubernetes-sigs/cri-tools/releases/download/v${CRICTL_VERSION}/${component}"
   fi
   mkdir -p crictl
   tar -xvf $component -C crictl
@@ -1329,6 +1434,9 @@ done
 ##Containerd Configuration
 cat << EOF | tee config.toml
 [plugins]
+  [plugins.cri]
+  # stream_server_address is the ip address streaming server is listening on.
+  stream_server_address = "127.0.0.1"
   [plugins.cri.containerd]
     snapshotter = "overlayfs"
     [plugins.cri.containerd.default_runtime]
@@ -1507,9 +1615,9 @@ cd $K8S_TEMPDIR
       etcd_endpoints_str="https://${etcd_ip}:2379,$etcd_endpoints_str"
     fi
   done
-  sed -i "/ etcd-ca: /c\  etcd-ca: \"$(cat /etc/etcd/ca.pem | base64 -w 0)\"" ${component}
-  sed -i "/ etcd-cert: /c\  etcd-cert: \"$(cat /etc/etcd/kubernetes.pem | base64 -w 0)\"" ${component}
-  sed -i "/ etcd-key: /c\  etcd-key: \"$(cat /etc/etcd/kubernetes-key.pem | base64 -w 0)\"" ${component}
+  sed -i "/ etcd-ca: /c\  etcd-ca: \"$(cat ${CERTDIR}/ca.pem | base64 -w 0)\"" ${component}
+  sed -i "/ etcd-cert: /c\  etcd-cert: \"$(cat ${CERTDIR}/etcd-client.pem | base64 -w 0)\"" ${component}
+  sed -i "/ etcd-key: /c\  etcd-key: \"$(cat ${CERTDIR}/etcd-client-key.pem | base64 -w 0)\"" ${component}
 
   sed -i "/ etcd_endpoints: /c\  etcd_endpoints: \"${etcd_endpoints_str}\"" ${component}
   sed -i '/ etcd_ca: /c\  etcd_ca: "/calico-secrets/etcd-ca"' ${component}
@@ -1565,4 +1673,5 @@ do
     fi
   done
 done
+
 ```
