@@ -1227,17 +1227,7 @@ EOF
     systemctl enable kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet; \
       systemctl start kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet; \
         crictl config runtime-endpoint unix:///var/run/containerd/containerd.sock"
-done
-
-
-##############################################################################################################################
-#HTTP HEALTH CHECKS
-sleep 2s
-
-for nodename in ${K8S_MASTER_NODES[*]}
-do
-  echo -e "${COLOUR1}health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-  ssh $nodename "curl -i https://127.0.0.1:6443/healthz --cacert /var/lib/kubernetes/ca.pem"
+  sleep 2s
 done
 
 
@@ -1293,8 +1283,6 @@ ssh ${K8S_MASTER_NODES[0]} "kubectl create secret generic test --from-literal=te
   && kubectl delete secret test -n default \
 "
 
-echo -e "${COLOUR1}checking Kubernetes Version:${NC}"
-curl --cacert $CERTDIR/ca.pem https://${K8S_CONTROL_PLANE_VIP}:${K8S_PUBLIC_PORT}/version
 
 #########################################################################################################################
 #PROVISION KUBERNETES WORKER NODES
@@ -1746,6 +1734,19 @@ cd $K8S_TEMPDIR
   scp -p ${component} ${K8S_MASTER_NODES[0]}:~/
   ssh ${K8S_MASTER_NODES[0]} "kubectl apply -f ${component}"
 }
+
+##############################################################################################################################
+#HTTP HEALTH CHECKS
+for nodename in ${K8S_MASTER_NODES[*]}
+do
+  echo -e "${COLOUR1}health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh $nodename "curl -i https://127.0.0.1:6443/healthz --cacert /var/lib/kubernetes/ca.pem"
+  sleep 1s
+done
+
+echo -e "${COLOUR1}checking Kubernetes Version:${NC}"
+curl --cacert $CERTDIR/ca.pem https://${K8S_CONTROL_PLANE_VIP}:${K8S_PUBLIC_PORT}/version
+
 
 echo -e "${COLOUR1}ALL DONE!${NC}"
 
