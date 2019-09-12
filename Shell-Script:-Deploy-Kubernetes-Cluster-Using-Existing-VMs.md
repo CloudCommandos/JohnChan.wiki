@@ -4,10 +4,12 @@ Use at your own risk!
 
 usage:
 ```bash
-./deploy_k8s.sh [--first] [--update]
+./deploy_k8s.sh [--init] [--apt-update] [--new-certs] [--new-etcd]
 ```
-`--first` flag will wipe out existing etcd data for a fresh cluster.  
-`--update` flag will run apt-get update on all nodes that are involved.  
+`--init` : apply both --new-certs and --new-etcd flags.  
+`--apt-update` : run apt-get update on all nodes that are involved.  
+`--new-certs` : create new ca and certs for cluster.
+`--new-etcd` : create a fresh etcd cluster. Existing etcd data will be wiped out!   
  
 
 deploy_k8s.sh:
@@ -53,15 +55,25 @@ K8S_ETCD_INTERNAL_IP=("10.0.1.100" "10.0.1.101" "10.0.1.102")
 #SCRIPT BEGIN
 
 UPDATE_NODES='0'
-FIRST_RUN='0'
-if [[ "$1" == "--update" ]] || [[ "$2" == "--update" ]]
-then
-  UPDATE_NODES='1'
-fi
-if [[ "$1" == "--first" ]] || [[ "$2" == "--first" ]]
-then
-  FIRST_RUN='1'
-fi
+NEW_CERTS='0'
+NEW_ETCD='0'
+
+while test $# -gt 0
+do
+    case "$1" in
+        --apt-update) UPDATE_NODES='1'
+            ;;
+        --init) NEW_ETCD='1' && NEW_CERTS='1'
+            ;;
+        --new-certs) NEW_CERTS='1'
+            ;;
+        --new-etcd) NEW_ETCD='1'
+            ;;
+        *) echo "available options: --apt-update --init --new-certs --new-etcd"
+            ;;
+    esac
+    shift
+done
 
 apt-get install -y curl
 
@@ -87,7 +99,7 @@ echo -e "${COLOUR1}making directory $CA_CONFIGDIR ...${NC}"
 mkdir -p $CA_CONFIGDIR
 
 #First Time Initialization--------------------------------
-if [[ "$FIRST_RUN" == '1' ]]
+if [[ "$NEW_CERTS" == '1' ]]
 then
   cd $CA_CONFIGDIR
   cat > ca-config.json <<EOF
@@ -128,32 +140,56 @@ EOF
 fi
 #---------------------------------------------------------
 ###################################################################################################
-#UPDATE TARGETS
+#APT UPDATE TARGETS
 if [[ "$UPDATE_NODES" == '1' ]]
 then
-  for nodename in ${K8S_WORKER_NODES[*]}
-  do
-    echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    ssh ${nodename} "apt-get update && apt-get install -y curl"
-  done
-  for nodename in ${K8S_MASTER_NODES[*]}
-  do
-    echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    ssh ${nodename} "apt-get update && apt-get install -y curl"
-  done
-  for nodename in ${K8S_ETCD_NODES[*]}
-  do
-    echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    ssh ${nodename} "apt-get update && apt-get install -y curl"
-  done
+
+for nodename in ${K8S_WORKER_NODES[*]}
+do
+  echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get update -y"
+done
+for nodename in ${K8S_MASTER_NODES[*]}
+do
+  echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get update -y"
+done
+for nodename in ${K8S_ETCD_NODES[*]}
+do
+  echo -e "${COLOUR1}updating ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get update -y"
+done
+
 fi
+
+
+#APT INSTALL TARGETS
+for nodename in ${K8S_WORKER_NODES[*]}
+do
+  echo -e "${COLOUR1}installing dependencies for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get install -y curl"
+done
+for nodename in ${K8S_MASTER_NODES[*]}
+do
+  echo -e "${COLOUR1}installing dependencies for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get install -y curl"
+done
+for nodename in ${K8S_ETCD_NODES[*]}
+do
+  echo -e "${COLOUR1}installing dependencies for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh ${nodename} "apt-get install -y curl"
+done
+
+
+if [[ "$NEW_CERTS" == '1' ]]  ####start of NEW_CERTS condition
+then
+
 ###################################################################################################
 #GENERATE CERTIFICATE AUTHORITY CONFIGURATIONS
 
 cd $CA_CONFIGDIR
 
-
-##Generate K8s Master Certificate Signing Requests
+##Generate K8s Master Admin Certificate Signing Requests
 cat > admin-csr.json <<EOF
 {
   "CN": "admin",
@@ -173,7 +209,7 @@ cat > admin-csr.json <<EOF
 }
 EOF
 
-##Generate K8s Worker Node Certificate Signing Requests
+##Generate K8s Worker Kubelet Certificate Signing Requests
 for nodename in ${K8S_WORKER_NODES[*]}
 do
   cat > ${nodename}-csr.json <<EOF
@@ -196,7 +232,7 @@ do
 EOF
 done
 
-##Generate K8s Kubelet Certificate Signing Requests
+##Generate K8s Master Kubelet Certificate Signing Requests
 for nodename in ${K8S_MASTER_NODES[*]}
 do
   cat > ${nodename}-csr.json <<EOF
@@ -239,7 +275,7 @@ cat > kube-controller-manager-csr.json <<EOF
 }
 EOF
 
-##Generate K8s Kube-Controller-Manager Certificate Signing Requests
+##Generate K8s Kube-Proxy Certificate Signing Requests
 cat > kube-proxy-csr.json <<EOF
 {
   "CN": "system:kube-proxy",
@@ -259,7 +295,7 @@ cat > kube-proxy-csr.json <<EOF
 }
 EOF
 
-##Generate K8s Kube-Controller-Manager Certificate Signing Requests
+##Generate K8s Kube-Scheduler Certificate Signing Requests
 cat > kube-scheduler-csr.json <<EOF
 {
   "CN": "system:kube-scheduler",
@@ -611,9 +647,12 @@ kubectl config set-context default \
 
 kubectl config use-context default --kubeconfig=admin.kubeconfig
 
+fi ####end of NEW_CERTS condition
+
+
 ########################################################################################################################
 #GENERATE DATA ENCRYPTION CONFIG AND KEY
-if [[ "$FIRST_RUN" == '1' ]]
+if [[ "$NEW_ETCD" == '1' ]]
 then
   ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64)
   cd $K8S_TEMPDIR
@@ -666,6 +705,9 @@ do
     $CERTDIR/etcd-client-key.pem $CERTDIR/etcd-client.pem \
     $CERTDIR/${nodename}-etcd-node-key.pem $CERTDIR/${nodename}-etcd-node.pem $nodename:~/
 done
+
+
+
 ########################################################################################################################
 #CONFIGURE ETCD CLUSTER
 echo -e "${COLOUR1}setting up etcd cluster ...${NC}"
@@ -690,7 +732,7 @@ done
 
 for ((i=0; i<${#K8S_ETCD_NODES[@]};++i))
 do
-  if [[ "$FIRST_RUN" == '1' ]]
+  if [[ "$NEW_ETCD" == '1' ]]
   then
     echo -e "${COLOUR1}deleting old etcd on ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
     ssh ${K8S_ETCD_NODES[$i]} "systemctl stop etcd; \
@@ -706,7 +748,7 @@ do
           && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node-key.pem /etc/etcd/etcd-node-key.pem \
             && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node.pem /etc/etcd/etcd-node.pem"
   fi
-  echo -e "${COLOUR1}copying new etcd to ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
+  echo -e "${COLOUR1}copying etcd binary to ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
   scp -p etcd-v3.3.9-linux-amd64/etcd* ${K8S_ETCD_NODES[$i]}:/usr/local/bin/
   cat <<EOF | tee etcd.service
 [Unit]
@@ -741,7 +783,7 @@ EOF
 
   scp -p etcd.service ${K8S_ETCD_NODES[$i]}:/etc/systemd/system/etcd.service
   echo -e "${COLOUR1}starting etcd on ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
-  ssh ${K8S_ETCD_NODES[$i]} "systemctl daemon-reload && systemctl enable etcd && systemctl start etcd"
+  ssh ${K8S_ETCD_NODES[$i]} "systemctl daemon-reload; systemctl enable etcd; systemctl start etcd"
 done
 
 
@@ -757,14 +799,17 @@ cd $K8S_TEMPDIR
 ##download master binaries
 for component in "kube-apiserver" "kube-controller-manager" "kube-scheduler" "kubelet" "kubectl" "kube-proxy"
 do
-  if [ -f "${component}" ]
+  if [ -f "${component}_v${K8S_VERSION}" ]
   then
-    echo -e "${COLOUR1}${component} binary already exists${NC}"
+    echo -e "${COLOUR1}${component}_v${K8S_VERSION} binary already exists${NC}"
   else
-  wget -q --show-progress --https-only --timestamping \
-  "https://storage.googleapis.com/kubernetes-release/release/v${K8S_VERSION}/bin/linux/amd64/${component}"
+    echo -e "${COLOUR1}downloading ${component}_v${K8S_VERSION} binary ...${NC}"
+    wget -q --show-progress --https-only --timestamping \
+    -O ${component}_v${K8S_VERSION} \
+    "https://storage.googleapis.com/kubernetes-release/release/v${K8S_VERSION}/bin/linux/amd64/${component}"
   fi
-  chmod +x $component
+  chmod +x ${component}_v${K8S_VERSION}
+  cp ${component}_v${K8S_VERSION} ${component}
 done
 {
   component="crictl-v${CRICTL_VERSION}-linux-amd64.tar.gz"
@@ -1178,38 +1223,21 @@ EOF
 #  scp -p 10-bridge.conf 99-loopback.conf ${K8S_MASTER_NODES[$i]}:/etc/cni/net.d/
   scp -p config.toml ${K8S_MASTER_NODES[$i]}:/etc/containerd/
   scp -p kube-proxy-config.yaml ${K8S_MASTER_NODES[$i]}:/var/lib/kube-proxy/
-  ssh ${K8S_MASTER_NODES[$i]} "systemctl daemon-reload \
-    && systemctl enable kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet \
-      && systemctl start kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet \
-        && crictl config runtime-endpoint unix:///var/run/containerd/containerd.sock"
+  ssh ${K8S_MASTER_NODES[$i]} "systemctl daemon-reload; \
+    systemctl enable kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet; \
+      systemctl start kube-apiserver kube-controller-manager kube-scheduler containerd kube-proxy kubelet; \
+        crictl config runtime-endpoint unix:///var/run/containerd/containerd.sock"
 done
 
 
 ##############################################################################################################################
-#SETUP HTTP HEALTH CHECKS
+#HTTP HEALTH CHECKS
 sleep 2s
-
-cd $K8S_TEMPDIR
-
-cat > kubernetes.default.svc.cluster.local <<EOF
-server {
-  listen      80;
-  server_name kubernetes.default.svc.cluster.local;
-
-  location /healthz {
-     proxy_pass                    https://127.0.0.1:6443/healthz;
-     proxy_ssl_trusted_certificate /var/lib/kubernetes/ca.pem;
-  }
-}
-EOF
 
 for nodename in ${K8S_MASTER_NODES[*]}
 do
-  echo -e "${COLOUR1}setting up health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-  ssh $nodename "apt-get install -y nginx"
-  scp -p kubernetes.default.svc.cluster.local $nodename:/etc/nginx/sites-available/
-  ssh $nodename "if [ ! -f '/etc/nginx/sites-enabled/kubernetes.default.svc.cluster.local' ]; then ln -s /etc/nginx/sites-available/kubernetes.default.svc.cluster.local /etc/nginx/sites-enabled/; fi"
-  ssh $nodename "systemctl restart nginx && systemctl enable nginx && curl -H 'Host: kubernetes.default.svc.cluster.local' -i http://127.0.0.1/healthz"
+  echo -e "${COLOUR1}health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+  ssh $nodename "curl -i https://127.0.0.1:6443/healthz --cacert /var/lib/kubernetes/ca.pem"
 done
 
 
@@ -1297,15 +1325,17 @@ done
 echo -e "${COLOUR1}downloading worker binaries ...${NC}"
 for component in "kubectl" "kube-proxy" "kubelet"
 do
-  if [ -f "${component}" ]
+  if [ -f "${component}_v${K8S_VERSION}" ]
   then
-    echo -e "${COLOUR1}${component} binary already exists${NC}"
+    echo -e "${COLOUR1}${component}_v${K8S_VERSION} binary already exists${NC}"
   else
-    echo -e "${COLOUR1}downloading ${component} binary ...${NC}"
+    echo -e "${COLOUR1}downloading ${component}_v${K8S_VERSION} binary ...${NC}"
     wget -q --show-progress --https-only --timestamping \
+	  -O ${component}_v${K8S_VERSION} \
       "https://storage.googleapis.com/kubernetes-release/release/v${K8S_VERSION}/bin/linux/amd64/${component}"
   fi
-  chmod +x $component
+  chmod +x ${component}_v${K8S_VERSION}
+  cp ${component}_v${K8S_VERSION} ${component}
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
@@ -1577,10 +1607,10 @@ done
 for nodename in ${K8S_WORKER_NODES[*]}
 do
   echo -e "${COLOUR1}start Kubelet and Kube-Proxy for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-  ssh $nodename "systemctl daemon-reload \
-    && systemctl enable containerd kubelet kube-proxy \
-      && systemctl start containerd kubelet kube-proxy \
-        && crictl config runtime-endpoint unix:///var/run/containerd/containerd.sock"
+  ssh $nodename "systemctl daemon-reload; \
+    systemctl enable containerd kubelet kube-proxy; \
+      systemctl start containerd kubelet kube-proxy; \
+        crictl config runtime-endpoint unix:///var/run/containerd/containerd.sock"
 done
 
 ##########################################################################################################
