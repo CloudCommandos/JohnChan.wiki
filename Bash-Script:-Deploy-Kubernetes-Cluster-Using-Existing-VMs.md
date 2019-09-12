@@ -499,39 +499,46 @@ cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json
 ###################################################################################################
 #GENERATE KUBERNETES CONFIGURATION FILES
 ##Generate Kubelet Kubernetes Configuration File
-if [[ -f "/usr/local/bin/kubectl" ]]
-then
-  echo -e "${COLOUR1}kubectl exists${NC}"
-else
-  wget https://storage.googleapis.com/kubernetes-release/release/v$K8S_VERSION/bin/linux/amd64/kubectl
-  chmod +x kubectl
-  mv kubectl /usr/local/bin/
-fi
-
 mkdir -p $K8S_TEMPDIR
 cd $K8S_TEMPDIR
+
+{
+component="kubectl"
+if [ -f "${component}_v${K8S_VERSION}" ]
+then
+  echo -e "${COLOUR1}${component}_v${K8S_VERSION} binary already exists${NC}"
+else
+  echo -e "${COLOUR1}downloading ${component}_v${K8S_VERSION} binary ...${NC}"
+  wget -q --show-progress --https-only --timestamping \
+    -O ${component}_v${K8S_VERSION} \
+    "https://storage.googleapis.com/kubernetes-release/release/v${K8S_VERSION}/bin/linux/amd64/${component}"
+fi
+chmod +x ${component}_v${K8S_VERSION}
+cp ${component}_v${K8S_VERSION} ${component}
+}
+
 for nodename in ${K8S_WORKER_NODES[*]}
 do
   rm $nodename.kubeconfig
   echo -e "${COLOUR1}generating ${COLOUR2}${nodename}${COLOUR1} Kubelet Kubernetes Configuration File ...${NC}"
-  kubectl config set-cluster $K8S_CLUSTER_NAME \
+  ./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=$K8S_CONTROL_PLANE_URL \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config set-credentials system:node:$nodename \
+  ./kubectl config set-credentials system:node:$nodename \
     --client-certificate=$CERTDIR/$nodename.pem \
     --client-key=$CERTDIR/${nodename}-key.pem \
     --embed-certs=true \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config set-context default \
+  ./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=system:node:$nodename \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config use-context default --kubeconfig=$nodename.kubeconfig
+  ./kubectl config use-context default --kubeconfig=$nodename.kubeconfig
 done
 
 ##Generate Master Kubelet Kubernetes Configuration File
@@ -539,113 +546,113 @@ for nodename in ${K8S_MASTER_NODES[*]}
 do
   rm $nodename.kubeconfig
   echo -e "${COLOUR1}generating ${COLOUR2}${nodename}${COLOUR1} Kubelet Kubernetes Configuration File ...${NC}"
-  kubectl config set-cluster $K8S_CLUSTER_NAME \
+  ./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=$K8S_CONTROL_PLANE_URL \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config set-credentials system:node:$nodename \
+  ./kubectl config set-credentials system:node:$nodename \
     --client-certificate=$CERTDIR/$nodename.pem \
     --client-key=$CERTDIR/${nodename}-key.pem \
     --embed-certs=true \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config set-context default \
+  ./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=system:node:$nodename \
     --kubeconfig=$nodename.kubeconfig
 
-  kubectl config use-context default --kubeconfig=$nodename.kubeconfig
+  ./kubectl config use-context default --kubeconfig=$nodename.kubeconfig
 done
 
 ##Generate Kube-Proxy Kubernetes Configuration File
 echo -e "${COLOUR1}generating ${COLOUR2}Kube-Proxy${COLOUR1} Kubernetes Configuration File ...${NC}"
 rm kube-proxy.kubeconfig
-kubectl config set-cluster $K8S_CLUSTER_NAME \
+./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=$K8S_CONTROL_PLANE_URL \
     --kubeconfig=kube-proxy.kubeconfig
 
-kubectl config set-credentials system:kube-proxy \
+./kubectl config set-credentials system:kube-proxy \
     --client-certificate=$CERTDIR/kube-proxy.pem \
     --client-key=$CERTDIR/kube-proxy-key.pem \
     --embed-certs=true \
     --kubeconfig=kube-proxy.kubeconfig
 
-kubectl config set-context default \
+./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=system:kube-proxy \
     --kubeconfig=kube-proxy.kubeconfig
 
-kubectl config use-context default --kubeconfig=kube-proxy.kubeconfig
+./kubectl config use-context default --kubeconfig=kube-proxy.kubeconfig
 
 ##Generate Kube-Controller-Manager Kubernetes Configuration File
 echo -e "${COLOUR1}generating ${COLOUR2}Kube-Controller-Manager${COLOUR1} Kubernetes Configuration File ...${NC}"
 rm kube-controller-manager.kubeconfig
-kubectl config set-cluster $K8S_CLUSTER_NAME \
+./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=https://127.0.0.1:6443 \
     --kubeconfig=kube-controller-manager.kubeconfig
 
-kubectl config set-credentials system:kube-controller-manager \
+./kubectl config set-credentials system:kube-controller-manager \
     --client-certificate=$CERTDIR/kube-controller-manager.pem \
     --client-key=$CERTDIR/kube-controller-manager-key.pem \
     --embed-certs=true \
     --kubeconfig=kube-controller-manager.kubeconfig
 
-kubectl config set-context default \
+./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=system:kube-controller-manager \
     --kubeconfig=kube-controller-manager.kubeconfig
 
-kubectl config use-context default --kubeconfig=kube-controller-manager.kubeconfig
+./kubectl config use-context default --kubeconfig=kube-controller-manager.kubeconfig
 
 ##Generate Kube-Scheduler Kubernetes Configuration File
 echo -e "${COLOUR1}generating ${COLOUR2}Kube-Scheduler${COLOUR1} Kubernetes Configuration File ...${NC}"
 rm kube-scheduler.kubeconfig
-kubectl config set-cluster $K8S_CLUSTER_NAME \
+./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=https://127.0.0.1:6443 \
     --kubeconfig=kube-scheduler.kubeconfig
 
-kubectl config set-credentials system:kube-scheduler \
+./kubectl config set-credentials system:kube-scheduler \
     --client-certificate=$CERTDIR/kube-scheduler.pem \
     --client-key=$CERTDIR/kube-scheduler-key.pem \
     --embed-certs=true \
     --kubeconfig=kube-scheduler.kubeconfig
 
-kubectl config set-context default \
+./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=system:kube-scheduler \
     --kubeconfig=kube-scheduler.kubeconfig
 
-kubectl config use-context default --kubeconfig=kube-scheduler.kubeconfig
+./kubectl config use-context default --kubeconfig=kube-scheduler.kubeconfig
 
 ##Generate Admin Kubernetes Configuration File
 echo -e "${COLOUR1}generating ${COLOUR2}Admin${COLOUR1} Kubernetes Configuration File ...${NC}"
 rm admin.kubeconfig
-kubectl config set-cluster $K8S_CLUSTER_NAME \
+./kubectl config set-cluster $K8S_CLUSTER_NAME \
     --certificate-authority=$CERTDIR/ca.pem \
     --embed-certs=true \
     --server=https://127.0.0.1:6443 \
     --kubeconfig=admin.kubeconfig
 
-kubectl config set-credentials admin \
+./kubectl config set-credentials admin \
     --client-certificate=$CERTDIR/admin.pem \
     --client-key=$CERTDIR/admin-key.pem \
     --embed-certs=true \
     --kubeconfig=admin.kubeconfig
 
-kubectl config set-context default \
+./kubectl config set-context default \
     --cluster=$K8S_CLUSTER_NAME \
     --user=admin \
     --kubeconfig=admin.kubeconfig
 
-kubectl config use-context default --kubeconfig=admin.kubeconfig
+./kubectl config use-context default --kubeconfig=admin.kubeconfig
 
 fi ####end of NEW_CERTS condition
 
@@ -975,7 +982,7 @@ ExecStart=/usr/local/bin/kube-apiserver \\
   --etcd-servers=${etcdClusterStr} \\
   --event-ttl=1h \\
   --requestheader-client-ca-file=/var/lib/kubernetes/ca.pem \\
-  --requestheader-allowed-names=kubernetes\\
+  --requestheader-allowed-names=kubernetes \\
   --requestheader-extra-headers-prefix=X-Remote-Extra- \\
   --requestheader-group-headers=X-Remote-Group \\
   --requestheader-username-headers=X-Remote-User \\
