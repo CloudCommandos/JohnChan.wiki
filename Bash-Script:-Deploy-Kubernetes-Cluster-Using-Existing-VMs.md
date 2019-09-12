@@ -749,7 +749,7 @@ do
             && mv ~/${K8S_ETCD_NODES[$i]}-etcd-node.pem /etc/etcd/etcd-node.pem"
   fi
   echo -e "${COLOUR1}copying etcd binary to ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} ...${NC}"
-  scp -p etcd-v3.3.9-linux-amd64/etcd* ${K8S_ETCD_NODES[$i]}:/usr/local/bin/
+  rsync -acIP etcd-v3.3.9-linux-amd64/etcd* ${K8S_ETCD_NODES[$i]}:/usr/local/bin/
   cat <<EOF | tee etcd.service
 [Unit]
 Description=etcd
@@ -791,8 +791,8 @@ done
 #PROVISION KUBERNETES CONTROL PLANE
 for ((i=0; i<${#K8S_MASTER_NODES[@]};++i))
 do
-  echo -e "${COLOUR1}stopping kubelet, kube-proxy, containerd for ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
-  ssh ${K8S_MASTER_NODES[$i]} "systemctl stop kubelet kube-proxy containerd"
+  echo -e "${COLOUR1}stopping services for ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
+  ssh ${K8S_MASTER_NODES[$i]} "systemctl stop kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy kubelet kube-proxy containerd"
 done
 
 cd $K8S_TEMPDIR
@@ -810,6 +810,11 @@ do
   fi
   chmod +x ${component}_v${K8S_VERSION}
   cp ${component}_v${K8S_VERSION} ${component}
+  for nodename in ${K8S_MASTER_NODES[*]}
+  do
+    echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
+	rsync -acIP ${component} $nodename:/usr/local/bin/
+  done
 done
 {
   component="crictl-v${CRICTL_VERSION}-linux-amd64.tar.gz"
@@ -826,7 +831,7 @@ done
   for nodename in ${K8S_MASTER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr crictl/* $nodename:/usr/local/bin/
+    rsync -acIP crictl/* $nodename:/usr/local/bin/
   done
 }
 {
@@ -840,10 +845,11 @@ done
         "https://storage.googleapis.com/kubernetes-the-hard-way/${component}"
   fi
   chmod +x $component
+  cp $component runsc
   for nodename in ${K8S_MASTER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -p $component $nodename:/usr/local/bin/runsc
+    rsync -acIP runc $nodename:/usr/local/bin/runsc
   done
 }
 {
@@ -857,10 +863,11 @@ done
         "https://github.com/opencontainers/runc/releases/download/v1.0.0-rc5/${component}"
   fi
   chmod +x $component
+  cp $component runc
   for nodename in ${K8S_MASTER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -p $component $nodename:/usr/local/bin/runc
+    rsync -acIP runc $nodename:/usr/local/bin/runc
   done
 }
 {
@@ -878,7 +885,7 @@ done
   for nodename in ${K8S_MASTER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr cni/* $nodename:/usr/local/bin/
+    rsync -acIP cni/* $nodename:/usr/local/bin/
   done
 }
 {
@@ -896,15 +903,12 @@ done
   for nodename in ${K8S_MASTER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr containerd/bin/* $nodename:/bin/
+    rsync -acIP containerd/bin/* $nodename:/bin/
   done
 }
 
 for ((i=0; i<${#K8S_MASTER_NODES[@]};++i))
 do
-  ssh ${K8S_MASTER_NODES[$i]} "systemctl stop kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy"
-  echo -e "${COLOUR1}replacing binaries for ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
-  scp -p kube-apiserver kube-controller-manager kube-scheduler kubelet kubectl kube-proxy ${K8S_MASTER_NODES[$i]}:/usr/local/bin/
   echo -e "${COLOUR1}preparing master ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} ...${NC}"
   ssh ${K8S_MASTER_NODES[$i]} "apt-get -y install socat conntrack ipset \
       && mkdir -p \
@@ -1305,7 +1309,7 @@ do
       /var/run/kubernetes \
       /etc/containerd \
   "
-  echo -e "${COLOUR1}stopping kubelet, kube-proxy, containerd... ${NC}"
+  echo -e "${COLOUR1}stopping services for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
   ssh ${nodename} "systemctl stop kubelet kube-proxy containerd"
 done
 
@@ -1327,7 +1331,7 @@ do
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -p $component $nodename:/usr/local/bin/
+    rsync -acIP $component $nodename:/usr/local/bin/
   done
 done
 {
@@ -1345,7 +1349,7 @@ done
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr crictl/* $nodename:/usr/local/bin/
+    rsync -acIP crictl/* $nodename:/usr/local/bin/
   done
 }
 {
@@ -1359,10 +1363,11 @@ done
         "https://storage.googleapis.com/kubernetes-the-hard-way/${component}"
   fi
   chmod +x $component
+  cp $component runsc
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -p $component $nodename:/usr/local/bin/runsc
+    rsync -acIP runsc $nodename:/usr/local/bin/runsc
   done
 }
 {
@@ -1376,10 +1381,11 @@ done
         "https://github.com/opencontainers/runc/releases/download/v1.0.0-rc5/${component}"
   fi
   chmod +x $component
+  cp $component runc
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -p $component $nodename:/usr/local/bin/runc
+    rsync -acIP runc $nodename:/usr/local/bin/runc
   done
 }
 {
@@ -1397,7 +1403,7 @@ done
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr cni/* $nodename:/usr/local/bin/
+    rsync -acIP cni/* $nodename:/usr/local/bin/
   done
 }
 {
@@ -1415,7 +1421,7 @@ done
   for nodename in ${K8S_WORKER_NODES[*]}
   do
     echo -e "${COLOUR1}to ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
-    scp -pr containerd/bin/* $nodename:/bin/
+    rsync -acIP containerd/bin/* $nodename:/bin/
   done
 }
 
@@ -1741,12 +1747,16 @@ for nodename in ${K8S_MASTER_NODES[*]}
 do
   echo -e "${COLOUR1}health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
   ssh $nodename "curl -i https://127.0.0.1:6443/healthz --cacert /var/lib/kubernetes/ca.pem"
+  echo ""
   sleep 1s
 done
 
 echo -e "${COLOUR1}checking Kubernetes Version:${NC}"
 curl --cacert $CERTDIR/ca.pem https://${K8S_CONTROL_PLANE_VIP}:${K8S_PUBLIC_PORT}/version
+echo ""
 
+echo -e "${COLOUR1}running kubectl get nodes ...${NC}"
+ssh ${K8S_MASTER_NODES[0]} "kubectl get nodes -o wide"
 
 echo -e "${COLOUR1}ALL DONE!${NC}"
 
