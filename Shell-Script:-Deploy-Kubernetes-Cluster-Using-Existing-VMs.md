@@ -8,7 +8,7 @@ usage:
 ```
 `--init` : apply both --new-certs and --new-etcd flags.  
 `--apt-update` : run apt-get update on all nodes that are involved.  
-`--new-certs` : create new ca and certs for cluster.
+`--new-certs` : create new ca and certs for cluster.  
 `--new-etcd` : create a fresh etcd cluster. Existing etcd data will be wiped out!   
  
 
