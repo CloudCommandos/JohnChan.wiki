@@ -23,7 +23,6 @@ NC='\033[1;37m'
 
 #directory settings
 BASEDIR="/mnt/shares/bash/deploy_k8s"
-CUSTOM_SETTINGS_FILE="$BASEDIR/settings"
 CA_CONFIGDIR="$BASEDIR/ca_config"
 CERTDIR="$BASEDIR/certs"
 K8S_TEMPDIR="$BASEDIR/k8s_temp"
@@ -33,9 +32,14 @@ ETCD_TEMPDIR="$BASEDIR/etcd_temp"
 K8S_CLUSTER_NAME="kubernetes"
 K8S_VERSION="1.14.3"
 CRICTL_VERSION="1.14.0"
+
 CLUSTER_CIDR="10.96.0.0/12"
+CLUSTER_CIDR_FIRST_IP="10.96.0.1"
 CLUSTER_DNS_IP="10.96.0.10"
+
 POD_CIDR="10.244.0.0/16"
+POD_CIDR_FIRST_IP="10.244.0.1"
+
 K8S_PUBLIC_IP="111.223.106.169"
 K8S_PUBLIC_PORT="60443"
 K8S_CONTROL_PLANE_VIP="10.0.1.99"
@@ -50,6 +54,8 @@ K8S_MASTER_INTERNAL_IP=("10.0.1.100" "10.0.1.101" "10.0.1.102")
 K8S_ETCD_NODES=("kube0" "kube1" "kube2")
 K8S_ETCD_INTERNAL_IP=("10.0.1.100" "10.0.1.101" "10.0.1.102")
 
+#replace values with external environement variable file
+source env.sh
 
 #########################################################################################
 #SCRIPT BEGIN
@@ -99,10 +105,8 @@ echo -e "${COLOUR1}making directory $CA_CONFIGDIR ...${NC}"
 mkdir -p $CA_CONFIGDIR
 
 #First Time Initialization--------------------------------
-if [[ "$NEW_CERTS" == '1' ]]
-then
-  cd $CA_CONFIGDIR
-  cat > ca-config.json <<EOF
+cd $CA_CONFIGDIR
+cat > ca-config.json <<EOF
 {
   "signing": {
     "default": {
@@ -118,7 +122,7 @@ then
 }
 EOF
 
-  cat > ca-csr.json <<EOF
+cat > ca-csr.json <<EOF
 {
   "CN": "Kubernetes",
   "key": {
@@ -137,7 +141,6 @@ EOF
 }
 EOF
 
-fi
 #---------------------------------------------------------
 ###################################################################################################
 #APT UPDATE TARGETS
@@ -180,9 +183,6 @@ do
   ssh ${nodename} "apt-get install -y curl"
 done
 
-
-if [[ "$NEW_CERTS" == '1' ]]  ####start of NEW_CERTS condition
-then
 
 ###################################################################################################
 #GENERATE CERTIFICATE AUTHORITY CONFIGURATIONS
@@ -405,7 +405,7 @@ cd $CERTDIR
 ##Generate Certificate Authority
 if [[ -f "ca-key.pem" ]]
 then
-  echo -e "${COLOUR1}ca-key.pem already exists${NC}"
+  echo -e "${COLOUR1}ca-key.pem exists${NC}"
 else
   echo -e "${COLOUR1}generating certificate authority ...${NC}"
   cfssl gencert -initca $CA_CONFIGDIR/ca-csr.json | cfssljson -bare ca -
@@ -414,27 +414,42 @@ fi
 ##Generate Worker Certificates
 for ((i=0; i<${#K8S_WORKER_NODES[@]};++i))
 do
-  echo -e "${COLOUR1}generating ${COLOUR2}${K8S_WORKER_NODES[$i]}${COLOUR1} worker node certificate ...${NC}"
-  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-      -hostname=${K8S_WORKER_NODES[$i]},${K8S_WORKER_INTERNAL_IP[$i]} \
-	  $CA_CONFIGDIR/${K8S_WORKER_NODES[$i]}-csr.json | cfssljson -bare ${K8S_WORKER_NODES[$i]}
+  if [[ "$NEW_CERTS" == '0' ]] && [[ -f "${K8S_WORKER_NODES[$i]}-key.pem" ]]
+  then
+    echo -e "${COLOUR1}${K8S_WORKER_NODES[$i]}-key.pem exists${NC}"
+  else
+    echo -e "${COLOUR1}generating ${COLOUR2}${K8S_WORKER_NODES[$i]}${COLOUR1} worker node certificate ...${NC}"
+    cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+        -hostname=${K8S_WORKER_NODES[$i]},${K8S_WORKER_INTERNAL_IP[$i]} \
+            $CA_CONFIGDIR/${K8S_WORKER_NODES[$i]}-csr.json | cfssljson -bare ${K8S_WORKER_NODES[$i]}
+  fi
 done
 
 ##Generate Master Kubelet Certificates
 for ((i=0; i<${#K8S_MASTER_NODES[@]};++i))
 do
-  echo -e "${COLOUR1}generating ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} master kubelet certificate ...${NC}"
-  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-      -hostname=${K8S_MASTER_NODES[$i]},${K8S_MASTER_INTERNAL_IP[$i]} \
-          $CA_CONFIGDIR/${K8S_MASTER_NODES[$i]}-csr.json | cfssljson -bare ${K8S_MASTER_NODES[$i]}
+  if [[ "$NEW_CERTS" == '0' ]] && [[ -f "${K8S_MASTER_NODES[$i]}-key.pem" ]]
+  then
+    echo -e "${COLOUR1}${K8S_MASTER_NODES[$i]}-key.pem exists${NC}"
+  else
+    echo -e "${COLOUR1}generating ${COLOUR2}${K8S_MASTER_NODES[$i]}${COLOUR1} master kubelet certificate ...${NC}"
+    cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+        -hostname=${K8S_MASTER_NODES[$i]},${K8S_MASTER_INTERNAL_IP[$i]} \
+            $CA_CONFIGDIR/${K8S_MASTER_NODES[$i]}-csr.json | cfssljson -bare ${K8S_MASTER_NODES[$i]}
+  fi
 done
 
 ##Generate Various Certificates
 for component in "admin" "kube-controller-manager" "kube-proxy" "kube-scheduler" "service-account"
 do
-  echo -e "${COLOUR1}generating ${COLOUR2}${component}${COLOUR1} certificate ...${NC}"
-  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-          $CA_CONFIGDIR/${component}-csr.json | cfssljson -bare ${component}
+  if [[ "$NEW_CERTS" == '0' ]] && [[ -f "${component}-key.pem" ]]
+  then
+    echo -e "${COLOUR1}${component}-key.pem exists${NC}"
+  else
+    echo -e "${COLOUR1}generating ${COLOUR2}${component}${COLOUR1} certificate ...${NC}"
+    cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+            $CA_CONFIGDIR/${component}-csr.json | cfssljson -bare ${component}
+  fi
 done
 
 ##Generate Etcd Node Certificates
@@ -459,10 +474,15 @@ do
 done
 for ((i=0; i<${#K8S_ETCD_NODES[@]};++i))
 do
-  echo -e "${COLOUR1}generating ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} etcd node certificate ...${NC}"
-  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-      -hostname=${tmpHostnameStr} \
-          $CA_CONFIGDIR/etcd-node-csr.json | cfssljson -bare ${K8S_ETCD_NODES[$i]}-etcd-node
+  if [[ "$NEW_CERTS" == '0' ]] && [[ -f "${K8S_ETCD_NODES[$i]}-etcd-node-key.pem" ]]
+  then
+    echo -e "${COLOUR1}${K8S_ETCD_NODES[$i]}-etcd-node-key.pem exists${NC}"
+  else
+    echo -e "${COLOUR1}generating ${COLOUR2}${K8S_ETCD_NODES[$i]}${COLOUR1} etcd node certificate ...${NC}"
+    cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+        -hostname=${tmpHostnameStr} \
+            $CA_CONFIGDIR/etcd-node-csr.json | cfssljson -bare ${K8S_ETCD_NODES[$i]}-etcd-node
+  fi
 done
 
 ##Generate API Server && Etcd Client Certificate
@@ -486,15 +506,25 @@ do
   fi
 done
 
-echo "$tmpHostnameStr"
-echo -e "${COLOUR1}generating ${COLOUR2}API Server${COLOUR1} certificate ...${NC}"
-cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-    -hostname=10.96.0.1,10.244.0.1,${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
-	$CA_CONFIGDIR/kubernetes-csr.json | cfssljson -bare kubernetes
-echo -e "${COLOUR1}generating ${COLOUR2}Etcd Client${COLOUR1} certificate ...${NC}"
-cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
-    -hostname=10.96.0.1,10.244.0.1,${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
-        $CA_CONFIGDIR/etcd-client-csr.json | cfssljson -bare etcd-client
+if [[ "$NEW_CERTS" == '0' ]] && [[ -f "kubernetes-key.pem" ]]
+then
+  echo -e "${COLOUR1}kubernetes-key.pem exists${NC}"
+else
+  echo -e "${COLOUR1}generating ${COLOUR2}API Server${COLOUR1} certificate ...${NC}"
+  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+      -hostname=${CLUSTER_CIDR_FIRST_IP},${POD_CIDR_FIRST_IP},${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
+	      $CA_CONFIGDIR/kubernetes-csr.json | cfssljson -bare kubernetes
+fi
+
+if [[ "$NEW_CERTS" == '0' ]] && [[ -f "etcd-client-key.pem" ]]
+then
+  echo -e "${COLOUR1}etcd-client-key.pem exists${NC}"
+else
+  echo -e "${COLOUR1}generating ${COLOUR2}Etcd Client${COLOUR1} certificate ...${NC}"
+  cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=$CA_CONFIGDIR/ca-config.json -profile=kubernetes \
+      -hostname=${CLUSTER_CIDR_FIRST_IP},${POD_CIDR_FIRST_IP},${tmpHostnameStr},${K8S_PUBLIC_IP},${K8S_CONTROL_PLANE_VIP},127.0.0.1,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local \
+          $CA_CONFIGDIR/etcd-client-csr.json | cfssljson -bare etcd-client
+fi
 
 ###################################################################################################
 #GENERATE KUBERNETES CONFIGURATION FILES
@@ -653,8 +683,6 @@ rm admin.kubeconfig
     --kubeconfig=admin.kubeconfig
 
 ./kubectl config use-context default --kubeconfig=admin.kubeconfig
-
-fi ####end of NEW_CERTS condition
 
 
 ########################################################################################################################
@@ -1749,11 +1777,13 @@ cd $K8S_TEMPDIR
 }
 
 ##############################################################################################################################
-#HTTP HEALTH CHECKS
+#HEALTH CHECKS
 for nodename in ${K8S_MASTER_NODES[*]}
 do
   echo -e "${COLOUR1}health check for ${COLOUR2}${nodename}${COLOUR1} ...${NC}"
   ssh $nodename "curl -i https://127.0.0.1:6443/healthz --cacert /var/lib/kubernetes/ca.pem"
+  echo ""
+  ssh $nodename "kubectl get componentstatuses"
   echo ""
   sleep 1s
 done
