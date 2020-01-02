@@ -1,8 +1,12 @@
-Use root account for all steps.
+Use root account for all steps.  
 
 ## setup interfaces
+
 ### disable cloud-init network config
+```bash
 echo "network: {config: disabled}" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
 ### edit /etc/netplan/50-cloud-init.yaml of each node
 kube1:
 ```bash
@@ -84,13 +88,36 @@ netplan apply
 
 ## update /etc/hosts
 ```yaml
- 10.0.1.1 kube1
- ...
- 10.1.1.1 kube1-ceph
- ...
+...
+10.0.1.1 kube1
+10.0.1.2 kube2
+10.0.1.3 kube3
+10.0.1.4 kube4
+
+10.1.1.1 kube1-ceph
+10.1.1.2 kube2-ceph
+10.1.1.3 kube3-ceph
+10.1.1.4 kube4-ceph
+...
 ```
 
-## copy ssh keys from main node to other nodes
+Allow password ssh authentication for all nodes
+```bash
+nano /etc/ssh/sshd_config
+    ...
+    PermitRootLogin yes
+    PasswordAuthentication yes
+    ...
+
+systemctl restart sshd
+```
+
+Copy ssh keys from main node to other nodes
+```bash
+ssh-copy-id kube2
+ssh-copy-id kube3
+ssh-copy-id kube4
+```
 
 ## install python-minimal on all nodes (required by ceph-deploy)
 apt-get install -y python-minimal
