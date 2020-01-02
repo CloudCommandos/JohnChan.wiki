@@ -1,4 +1,4 @@
-## use root account for all steps
+Use root account for all steps.
 
 ## setup interfaces
 ### disable cloud-init network config
@@ -16,9 +16,6 @@ netplan apply
  ...
 ```
 
-## install ssh on all nodes (if not already installed)
-apt-get install -y openssh-server
-
 ## copy ssh keys from main node to other nodes
 
 ## install python-minimal on all nodes (required by ceph-deploy)
@@ -33,15 +30,19 @@ apt install -y ceph-deploy
 
 
 ## deploy ceph
+```bash
 mkdir my-ceph
 cd my-ceph
 ceph-deploy new kube1
+```
+Edit ceph.conf
+```bash
 nano ceph.conf
-```yaml
 	# change ip to kube1-ceph's ip
 	# and add in the following:
 	public network = 10.1.1.0/24
 ```
+```bash
 ceph-deploy install kube1 kube2 kube3 kube4
 ceph-deploy mon create-initial
 ceph-deploy admin kube1 kube2 kube3 kube4
@@ -53,16 +54,59 @@ ceph-deploy mon add kube4 --address 10.1.1.4
 ceph-deploy mgr create kube1 kube2 kube3 kube4
 ceph-deploy mds create kube1
 
-ceph-deploy disk zap kube1 /dev/sdb
-...
-ceph-deploy osd create kube1 --data /dev/sdb
-...
-
-e.g.
 ceph-deploy disk zap kube1 /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg /dev/sdh /dev/sdi /dev/sdj /dev/sdk /dev/sdl /dev/sdm /dev/sdn /dev/sdo /dev/sdp /dev/sdq
 ceph-deploy disk zap kube2 /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg /dev/sdh /dev/sdi /dev/sdj /dev/sdk /dev/sdl /dev/sdm /dev/sdn /dev/sdo /dev/sdp /dev/sdq
 ceph-deploy disk zap kube3 /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg /dev/sdh /dev/sdi /dev/sdj /dev/sdk /dev/sdl /dev/sdm /dev/sdn /dev/sdo /dev/sdp /dev/sdq
 ceph-deploy disk zap kube4 /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg /dev/sdh /dev/sdi /dev/sdj /dev/sdk /dev/sdl /dev/sdm /dev/sdn /dev/sdo /dev/sdp /dev/sdq
+
+ceph-deploy osd create kube1 --data /dev/sdc
+ceph-deploy osd create kube1 --data /dev/sdd
+ceph-deploy osd create kube1 --data /dev/sde
+ceph-deploy osd create kube1 --data /dev/sdf
+ceph-deploy osd create kube1 --data /dev/sdg
+ceph-deploy osd create kube1 --data /dev/sdh
+ceph-deploy osd create kube1 --data /dev/sdi
+ceph-deploy osd create kube1 --data /dev/sdj
+ceph-deploy osd create kube1 --data /dev/sdk
+ceph-deploy osd create kube1 --data /dev/sdl
+ceph-deploy osd create kube1 --data /dev/sdm
+ceph-deploy osd create kube1 --data /dev/sdn
+ceph-deploy osd create kube1 --data /dev/sdo
+ceph-deploy osd create kube1 --data /dev/sdp
+ceph-deploy osd create kube1 --data /dev/sdq
+
+ceph-deploy osd create kube2 --data /dev/sdc
+ceph-deploy osd create kube2 --data /dev/sdd
+ceph-deploy osd create kube2 --data /dev/sde
+ceph-deploy osd create kube2 --data /dev/sdf
+ceph-deploy osd create kube2 --data /dev/sdg
+ceph-deploy osd create kube2 --data /dev/sdh
+ceph-deploy osd create kube2 --data /dev/sdi
+ceph-deploy osd create kube2 --data /dev/sdj
+ceph-deploy osd create kube2 --data /dev/sdk
+ceph-deploy osd create kube2 --data /dev/sdl
+ceph-deploy osd create kube2 --data /dev/sdm
+ceph-deploy osd create kube2 --data /dev/sdn
+ceph-deploy osd create kube2 --data /dev/sdo
+ceph-deploy osd create kube2 --data /dev/sdp
+ceph-deploy osd create kube2 --data /dev/sdq
+
+ceph-deploy osd create kube3 --data /dev/sdc
+ceph-deploy osd create kube3 --data /dev/sdd
+ceph-deploy osd create kube3 --data /dev/sde
+ceph-deploy osd create kube3 --data /dev/sdf
+ceph-deploy osd create kube3 --data /dev/sdg
+ceph-deploy osd create kube3 --data /dev/sdh
+ceph-deploy osd create kube3 --data /dev/sdi
+ceph-deploy osd create kube3 --data /dev/sdj
+ceph-deploy osd create kube3 --data /dev/sdk
+ceph-deploy osd create kube3 --data /dev/sdl
+ceph-deploy osd create kube3 --data /dev/sdm
+ceph-deploy osd create kube3 --data /dev/sdn
+ceph-deploy osd create kube3 --data /dev/sdo
+ceph-deploy osd create kube3 --data /dev/sdp
+ceph-deploy osd create kube3 --data /dev/sdq
+
 ceph-deploy osd create kube4 --data /dev/sdc
 ceph-deploy osd create kube4 --data /dev/sdd
 ceph-deploy osd create kube4 --data /dev/sde
@@ -78,6 +122,7 @@ ceph-deploy osd create kube4 --data /dev/sdn
 ceph-deploy osd create kube4 --data /dev/sdo
 ceph-deploy osd create kube4 --data /dev/sdp
 ceph-deploy osd create kube4 --data /dev/sdq
+```
 
 ## to remove an osd, ssh to where the osd is then run the following commands:
 ceph osd out {id}
@@ -199,6 +244,7 @@ nano /etc/fstab
 ## create bash script to run "mount -a"
 
 ## Deploy kubevirt
+```bash
 export KUBEVIRT_VERSION=$(curl -s https://api.github.com/repos/kubevirt/kubevirt/releases|grep tag_name|sort -V | tail -1 | awk -F':' '{print $2}' | sed 's/,//' | xargs | cut -d'-' -f1)
 wget  https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml
 kubectl apply -f kubevirt-operator.yaml
@@ -206,3 +252,4 @@ wget https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/
 kubectl apply -f kubevirt-cr.yaml
 curl -L -o virtctl https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/virtctl-${KUBEVIRT_VERSION}-linux-amd64
 chmod +x virtctl
+```
