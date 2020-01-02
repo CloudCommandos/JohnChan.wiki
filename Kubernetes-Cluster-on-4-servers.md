@@ -1,28 +1,30 @@
-# use root account for all steps
+## use root account for all steps
 
-# setup interfaces
-## disable cloud-init network config
+## setup interfaces
+### disable cloud-init network config
 echo "network: {config: disabled}" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
-## edit /etc/netplan/50-cloud-init.yaml
+### edit /etc/netplan/50-cloud-init.yaml
 ...
 netplan generate --debug
 netplan apply
 
-# update /etc/hosts
-# 10.0.1.1 kube1
-# ...
-# 10.1.1.1 kube1-ceph
-# ...
+## update /etc/hosts
+```yaml
+ 10.0.1.1 kube1
+ ...
+ 10.1.1.1 kube1-ceph
+ ...
+```
 
-# install ssh on all nodes (if not already installed)
+## install ssh on all nodes (if not already installed)
 apt-get install -y openssh-server
 
-#copy ssh keys from main node to other nodes
+## copy ssh keys from main node to other nodes
 
-# install python-minimal on all nodes (required by ceph-deploy)
+## install python-minimal on all nodes (required by ceph-deploy)
 apt-get install -y python-minimal
 
-# install ceph
+## install ceph
 apt-get install -y apt-transport-https curl
 wget -q -O- 'https://download.ceph.com/keys/release.asc' | apt-key add -
 echo deb https://download.ceph.com/debian-nautilus/ $(lsb_release -sc) main | tee /etc/apt/sources.list.d/ceph.list
@@ -30,15 +32,16 @@ apt update
 apt install -y ceph-deploy
 
 
-# deploy ceph
+## deploy ceph
 mkdir my-ceph
 cd my-ceph
 ceph-deploy new kube1
 nano ceph.conf
+```yaml
 	# change ip to kube1-ceph's ip
 	# and add in the following:
 	public network = 10.1.1.0/24
-
+```
 ceph-deploy install kube1 kube2 kube3 kube4
 ceph-deploy mon create-initial
 ceph-deploy admin kube1 kube2 kube3 kube4
@@ -76,21 +79,22 @@ ceph-deploy osd create kube4 --data /dev/sdo
 ceph-deploy osd create kube4 --data /dev/sdp
 ceph-deploy osd create kube4 --data /dev/sdq
 
-# to remove an osd, ssh to where the osd is then run the following commands:
+## to remove an osd, ssh to where the osd is then run the following commands:
 ceph osd out {id}
 systemctl stop ceph-osd@{id}
 ceph osd purge {id} --yes-i-really-mean-it
 
 
-# create cephfs pools
+## create cephfs pools
 ceph osd pool create cephfs_data 1024
 ceph osd pool create cephfs_metadata 1024
 
-#set up ceph crushmap to have rules selecting hdd only and ssd only
+## set up ceph crushmap to have rules selecting hdd only and ssd only
 ceph osd getcrushmap -o old_crushmap_compiled
 crushtool -d old_crushmap_compiled -o old_crushmap_decompiled
 
 nano old_crushmap_decompiled
+```yaml
 ## add in the following:
 rule ssd_only {
         id 1
@@ -110,6 +114,7 @@ rule hdd_only {
         step chooseleaf firstn 0 type host
         step emit
 }
+```
 
 crushtool -c old_crushmap_decompiled -o new_crushmap_compiled
 ceph osd setcrushmap -i new_crushmap_compiled
@@ -117,18 +122,18 @@ ceph osd setcrushmap -i new_crushmap_compiled
 ceph osd pool set cephfs_data crush_rule hdd_only
 ceph osd pool set cephfs_metadata crush_rule hdd_only
 
-#create ssd cache pool
+## create ssd cache pool
 ceph osd pool create ssd_cache_pool 512
 ceph osd pool set ssd_cache_pool crush_rule ssd_only
 
-# set up cephfs
+## set up cephfs
 ceph fs new cephfs cephfs_metadata cephfs_data
 #set up cahe tier
 ceph osd tier add cephfs_data ssd_cache_pool
 ceph osd tier cache-mode ssd_cache_pool writeback
 ceph osd tier set-overlay cephfs_data ssd_cache_pool
 
-# configure ssd cache pool
+## configure ssd cache pool
 ceph osd pool set ssd_cache_pool hit_set_type bloom
 ceph osd pool set ssd_cache_pool hit_set_count 1
 ceph osd pool set ssd_cache_pool hit_set_period 3600   # 1 hour
@@ -137,14 +142,16 @@ ceph osd pool set ssd_cache_pool min_read_recency_for_promote 1
 ceph osd pool set ssd_cache_pool min_write_recency_for_promote 1
 
 ## the cephfs directory structure will be as such:
-#/
-#  kube1/
-#  kube2/
-#  kube3/
-#  kube4/
-#  shares/
-#          container-data/
-#          proj-files/
+```yaml
+/
+  kube1/
+  kube2/
+  kube3/
+  kube4/
+  shares/
+          container-data/
+          proj-files/
+```
 
 ## create ceph keys for each node
 ceph auth get-or-create client.kube1 mon 'allow r' mds 'allow rw path=/kube1' osd 'allow *' mgr 'allow *'
@@ -154,37 +161,44 @@ ceph auth get-or-create client.kube4 mon 'allow r' mds 'allow rw path=/kube4' os
 ## create ceph key for all the master nodes
 ceph auth get-or-create client.shares mon 'allow r' mds 'allow rw path=/shares' osd 'allow *' mgr 'allow *'
 
-## /mnt/cephfs/kube1 will use client.kube1 ceph key
-## /mnt/cephfs/kube2 will use client.kube2 ceph key
-## /mnt/cephfs/kube3 will use client.kube3 ceph key
-## /mnt/cephfs/kube4 will use client.kube4 ceph key
-## /mnt/cephfs/shares will use client.shares ceph key
+/mnt/cephfs/kube1 will use client.kube1 ceph key  
+/mnt/cephfs/kube2 will use client.kube2 ceph key  
+/mnt/cephfs/kube3 will use client.kube3 ceph key  
+/mnt/cephfs/kube4 will use client.kube4 ceph key  
+/mnt/cephfs/shares will use client.shares ceph key  
 
-# mount cephfs using /etc/fstab
-## kube1:
+## mount cephfs using /etc/fstab
+kube1:
+```bash
 mkdir -p /mnt/cephfs/kube1 /mnt/cephfs/shares
 nano /etc/fstab
 	10.1.1.1:6789:/kube1  /mnt/cephfs/kube1 ceph name=kube1,secretfile=/root/secrets/cephfs-kube1.key,_netdev,noatime 0 0
 	10.1.1.1:6789:/shares  /mnt/cephfs/shares ceph name=shares,secretfile=/root/secrets/cephfs-shares.key,_netdev,noatime 0 0
-## kube2:
+```
+kube2:
+```bash
 mkdir -p /mnt/cephfs/kube2 /mnt/cephfs/shares
 nano /etc/fstab
 	10.1.1.2:6789:/kube2  /mnt/cephfs/kube2 ceph name=kube2,secretfile=/root/secrets/cephfs-kube2.key,_netdev,noatime 0 0
 	10.1.1.2:6789:/shares  /mnt/cephfs/shares ceph name=shares,secretfile=/root/secrets/cephfs-shares.key,_netdev,noatime 0 0
-## kube3:
+```
+kube3:
+```bash
 mkdir -p /mnt/cephfs/kube3 /mnt/cephfs/shares
 nano /etc/fstab
 	10.1.1.3:6789:/kube3  /mnt/cephfs/kube3 ceph name=kube3,secretfile=/root/secrets/cephfs-kube3.key,_netdev,noatime 0 0
 	10.1.1.3:6789:/shares  /mnt/cephfs/shares ceph name=shares,secretfile=/root/secrets/cephfs-shares.key,_netdev,noatime 0 0
-## kube4:
+```
+kube4:
+```bash
 mkdir -p /mnt/cephfs/kube4
 nano /etc/fstab
 	10.1.1.4:6789:/kube4  /mnt/cephfs/kube4 ceph name=kube4,secretfile=/root/secrets/cephfs-kube4.key,_netdev,noatime 0 0
+```
 
+## create bash script to run "mount -a"
 
-# create bash script to run "mount -a"
-
-# Deploy kubevirt
+## Deploy kubevirt
 export KUBEVIRT_VERSION=$(curl -s https://api.github.com/repos/kubevirt/kubevirt/releases|grep tag_name|sort -V | tail -1 | awk -F':' '{print $2}' | sed 's/,//' | xargs | cut -d'-' -f1)
 wget  https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml
 kubectl apply -f kubevirt-operator.yaml
