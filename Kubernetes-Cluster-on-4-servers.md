@@ -3,10 +3,84 @@ Use root account for all steps.
 ## setup interfaces
 ### disable cloud-init network config
 echo "network: {config: disabled}" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
-### edit /etc/netplan/50-cloud-init.yaml
-...
+### edit /etc/netplan/50-cloud-init.yaml of each node
+kube1:
+```bash
+nano /etc/netplan/50-cloud-init.yaml
+
+network:
+    ethernets:
+        eno4:
+            dhcp4: true
+        enp0s20f0u1u6:
+            dhcp4: true
+        ens3f0:
+            dhcp4: false
+            addresses: [10.0.1.1/24]
+        ens3f1:
+            dhcp4: false
+            addresses: [10.1.1.1/24]
+    version: 2
+```
+kube2:
+```bash
+nano /etc/netplan/50-cloud-init.yaml
+
+network:
+    ethernets:
+        eno4:
+            dhcp4: true
+        enp0s20f0u1u6:
+            dhcp4: true
+        ens3f0:
+            dhcp4: false
+            addresses: [10.0.1.2/24]
+        ens3f1:
+            dhcp4: false
+            addresses: [10.1.1.2/24]
+    version: 2
+```
+kube3:
+```bash
+nano /etc/netplan/50-cloud-init.yaml
+
+network:
+    ethernets:
+        eno4:
+            dhcp4: true
+        enp0s20f0u1u6:
+            dhcp4: true
+        ens3f0:
+            dhcp4: false
+            addresses: [10.0.1.3/24]
+        ens3f1:
+            dhcp4: false
+            addresses: [10.1.1.3/24]
+    version: 2
+```
+kube4:
+```bash
+nano /etc/netplan/50-cloud-init.yaml
+
+network:
+    ethernets:
+        eno4:
+            dhcp4: true
+        enp0s20f0u1u6:
+            dhcp4: true
+        ens3f0:
+            dhcp4: false
+            addresses: [10.0.1.4/24]
+        ens3f1:
+            dhcp4: false
+            addresses: [10.1.1.4/24]
+    version: 2
+```
+
+```bash
 netplan generate --debug
 netplan apply
+```
 
 ## update /etc/hosts
 ```yaml
