@@ -119,18 +119,21 @@ ssh-copy-id kube3
 ssh-copy-id kube4
 ```
 
-## install python-minimal on all nodes (required by ceph-deploy)
+Install python-minimal on all nodes (required by ceph-deploy)
+```bash
 apt-get install -y python-minimal
+```
 
-## install ceph
+## Install Ceph
+```bash
 apt-get install -y apt-transport-https curl
 wget -q -O- 'https://download.ceph.com/keys/release.asc' | apt-key add -
 echo deb https://download.ceph.com/debian-nautilus/ $(lsb_release -sc) main | tee /etc/apt/sources.list.d/ceph.list
 apt update
 apt install -y ceph-deploy
+```
 
-
-## deploy ceph
+## Deploy Ceph
 ```bash
 mkdir my-ceph
 cd my-ceph
@@ -225,22 +228,20 @@ ceph-deploy osd create kube4 --data /dev/sdp
 ceph-deploy osd create kube4 --data /dev/sdq
 ```
 
-## to remove an osd, ssh to where the osd is then run the following commands:
+**NOTE:** To remove an osd, ssh to the node where the osd is then run the following commands:
+```bash
 ceph osd out {id}
 systemctl stop ceph-osd@{id}
 ceph osd purge {id} --yes-i-really-mean-it
+```
 
-
-## create cephfs pools
-ceph osd pool create cephfs_data 1024
-ceph osd pool create cephfs_metadata 1024
-
-## set up ceph crushmap to have rules selecting hdd only and ssd only
+Set up ceph crushmap to have rules selecting hdd only and ssd only
+```bash
 ceph osd getcrushmap -o old_crushmap_compiled
 crushtool -d old_crushmap_compiled -o old_crushmap_decompiled
-
+```
+```bash
 nano old_crushmap_decompiled
-```yaml
 ## add in the following:
 rule ssd_only {
         id 1
@@ -262,32 +263,57 @@ rule hdd_only {
 }
 ```
 
+Compile the new crushmap then apply it
+```bash
 crushtool -c old_crushmap_decompiled -o new_crushmap_compiled
 ceph osd setcrushmap -i new_crushmap_compiled
+```
 
+Create cephfs pools
+```bash
+ceph osd pool create cephfs_data 1024
+ceph osd pool create cephfs_metadata 1024
+```
+
+Configure cephfs pools to only use hdd
+```bash
 ceph osd pool set cephfs_data crush_rule hdd_only
 ceph osd pool set cephfs_metadata crush_rule hdd_only
+```
 
-## create ssd cache pool
+Create ssd cache pool
+```bash
 ceph osd pool create ssd_cache_pool 512
-ceph osd pool set ssd_cache_pool crush_rule ssd_only
+```
 
-## set up cephfs
+Configure ssd cache pool to only use ssd
+```bash
+ceph osd pool set ssd_cache_pool crush_rule ssd_only
+```
+
+Set up cephfs
+```bash
 ceph fs new cephfs cephfs_metadata cephfs_data
-#set up cahe tier
+```
+
+Set up ceph cache tier
+```bash
 ceph osd tier add cephfs_data ssd_cache_pool
 ceph osd tier cache-mode ssd_cache_pool writeback
 ceph osd tier set-overlay cephfs_data ssd_cache_pool
+```
 
-## configure ssd cache pool
+Configure other options of ssd cache pool
+```bash
 ceph osd pool set ssd_cache_pool hit_set_type bloom
 ceph osd pool set ssd_cache_pool hit_set_count 1
 ceph osd pool set ssd_cache_pool hit_set_period 3600   # 1 hour
 ceph osd pool set ssd_cache_pool target_max_bytes 1000000000000  # 1 TB
 ceph osd pool set ssd_cache_pool min_read_recency_for_promote 1
 ceph osd pool set ssd_cache_pool min_write_recency_for_promote 1
+```
 
-## the cephfs directory structure will be as such:
+The cephfs directory structure will be as such:
 ```yaml
 /
   kube1/
