@@ -452,8 +452,135 @@ PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 */5 * * * *   root    /root/cronjobs/fstab-mount-retry
 ```
 
-## Install Kubernetes
+## Install Docker
+On each node:
+```bash
+apt-get update
+apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
 
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+
+add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
+
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io
+```
+
+## Set Up Heartbeat for Kubernetes Control Plane Virtual IP
+```bash
+nano /etc/sysctl.conf
+
+net.ipv4.ip_nonlocal_bind=1
+```
+Then run
+```bash
+sysctl -p
+```
+
+Install and enable Heartbeat on each master node
+```bash
+sudo apt-get -y install heartbeat && systemctl enable heartbeat
+```
+Create a passkey for Heartbeat authentication
+```bash
+echo -n <any text> | md5sum
+
+ThisIsTheGeneratedKey
+```
+Then create the file `/etc/ha.d/authkeys`:
+```yaml
+auth 1
+1 md5 ThisIsTheGeneratedKey
+```
+Make sure that all the master nodes have a copy of this file.
+This file also needs to be owned by root only
+```bash
+sudo chown root:root /etc/ha.d/authkeys
+sudo chmod 600 /etc/ha.d/authkeys
+```
+
+Create the main configuration file `/etc/ha.d/ha.cf` for Heartbeat on all the master nodes. Change `ens18` to your network interface that the node can use to communicate with other HAProxy nodes.
+```yaml
+#       keepalive: how many seconds between heartbeats
+#
+keepalive 2
+#
+#       deadtime: seconds-to-declare-host-dead
+#
+deadtime 10
+#
+#       What UDP port to use for udp or ppp-udp communication?
+#
+udpport        694
+mcast ens3f0 225.0.0.1 694 1 0
+#       What interfaces to heartbeat over?
+udp     ens3f0
+#
+#       Facility to use for syslog()/logger (alternative to log/debugfile)
+#
+logfacility     local0
+#
+#       Tell what machines are in the cluster
+#       node    nodename ...    -- must match uname -n
+node    kube1
+node    kube2
+node    kube3
+```
+
+Lastly create the `/etc/ha.d/haresources` file on all HAProxy nodes to specify the shared IP address and the preferred node to bind that IP.
+```yaml
+kube1 10.0.1.99
+```
+Restart Heartbeat services on all master nodes
+```bash
+systemctl restart heartbeat
+```
+
+## Install Kubernetes
+The Kubernetes cluster that we are setting up has 3 master nodes and 1 worker node. All 3 master nodes will also be running workloads.  
+
+Install Kubernetes on all nodes
+```bash
+apt-get update && apt-get install -y apt-transport-https curl
+curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | apt-key add -
+cat <<EOF >/etc/apt/sources.list.d/kubernetes.list
+deb https://apt.kubernetes.io/ kubernetes-xenial main
+EOF
+apt-get update
+apt-get install -y kubelet kubeadm kubectl
+apt-mark hold kubelet kubeadm kubectl
+```
+
+On one master node:
+```bash
+kubeadm init --control-plane-endpoint "10.0.1.99:6443" --upload-certs
+```
+The above command will output two join commands, one for joining in master nodes and another for worker nodes.
+Run the commands on the rest of the nodes accordingly.
+
+On each master node:
+```bash
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+On one master node, apply Calico as the networking implementation for the k8s cluster:
+```bash
+kubectl apply -f https://docs.projectcalico.org/v3.8/manifests/calico.yaml
+```
+Then remove taint from all master nodes so that they can host regular workloads:
+```bash
+kubectl taint nodes --all node-role.kubernetes.io/master-
+```
 
 ## Deploy Kubevirt
 ```bash
