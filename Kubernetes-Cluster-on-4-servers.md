@@ -316,30 +316,93 @@ ceph osd pool set ssd_cache_pool min_write_recency_for_promote 1
 The cephfs directory structure will be as such:
 ```yaml
 /
-  kube1/
-  kube2/
-  kube3/
-  kube4/
-  shares/
-          container-data/
-          proj-files/
+  kube1/    #dedicated for kube1
+  kube2/    #dedicated for kube2
+  kube3/    #dedicated for kube3
+  kube4/    #dedicated for kube4
+  shares/   #shared directory for all nodes
+    container-data/
+    proj-files/
 ```
 
-## create ceph keys for each node
+Create ceph keys for each node's dedicated cephfs directory
+```bash
 ceph auth get-or-create client.kube1 mon 'allow r' mds 'allow rw path=/kube1' osd 'allow *' mgr 'allow *'
 ceph auth get-or-create client.kube2 mon 'allow r' mds 'allow rw path=/kube2' osd 'allow *' mgr 'allow *'
 ceph auth get-or-create client.kube3 mon 'allow r' mds 'allow rw path=/kube3' osd 'allow *' mgr 'allow *'
 ceph auth get-or-create client.kube4 mon 'allow r' mds 'allow rw path=/kube4' osd 'allow *' mgr 'allow *'
-## create ceph key for all the master nodes
-ceph auth get-or-create client.shares mon 'allow r' mds 'allow rw path=/shares' osd 'allow *' mgr 'allow *'
+```
 
+Create ceph key for the shared cephfs directory
+```bash
+ceph auth get-or-create client.shares mon 'allow r' mds 'allow rw path=/shares' osd 'allow *' mgr 'allow *'
+```
+
+Save ceph keys into permission protected files  
+kube1:
+```bash
+mkdir /root/secrets
+chmod 700 /root/secrets
+
+ceph auth get client.kube1
+nano /root/secrets/cephfs-kube1.key
+    # paste client.kube1 key here
+chmod 700 /root/secrets/cephfs-kube1.key
+
+ceph auth get client.shares
+nano /root/secrets/cephfs-shares.key
+    # paste client.shares key here
+chmod 700 /root/secrets/cephfs-shares.key
+```
+kube2:
+```bash
+mkdir /root/secrets
+chmod 700 /root/secrets
+
+ceph auth get client.kube2
+nano /root/secrets/cephfs-kube2.key
+    # paste client.kube2 key here
+chmod 700 /root/secrets/cephfs-kube2.key
+
+ceph auth get client.shares
+nano /root/secrets/cephfs-shares.key
+    # paste client.shares key here
+chmod 700 /root/secrets/cephfs-shares.key
+```
+kube3:
+```bash
+mkdir /root/secrets
+chmod 700 /root/secrets
+
+ceph auth get client.kube3
+nano /root/secrets/cephfs-kube3.key
+    # paste client.kube3 key here
+chmod 700 /root/secrets/cephfs-kube3.key
+
+ceph auth get client.shares
+nano /root/secrets/cephfs-shares.key
+    # paste client.shares key here
+chmod 700 /root/secrets/cephfs-shares.key
+```
+kube4:
+```bash
+mkdir /root/secrets
+chmod 700 /root/secrets
+
+ceph auth get client.kube4
+nano /root/secrets/cephfs-kube4.key
+    # paste client.kube4 key here
+chmod 700 /root/secrets/cephfs-kube4.key
+```
+
+Cephfs directories will be mounted inside /mnt/cephfs  
 /mnt/cephfs/kube1 will use client.kube1 ceph key  
 /mnt/cephfs/kube2 will use client.kube2 ceph key  
 /mnt/cephfs/kube3 will use client.kube3 ceph key  
 /mnt/cephfs/kube4 will use client.kube4 ceph key  
 /mnt/cephfs/shares will use client.shares ceph key  
 
-## mount cephfs using /etc/fstab
+Mount cephfs using /etc/fstab
 kube1:
 ```bash
 mkdir -p /mnt/cephfs/kube1 /mnt/cephfs/shares
@@ -368,9 +431,31 @@ nano /etc/fstab
 	10.1.1.4:6789:/kube4  /mnt/cephfs/kube4 ceph name=kube4,secretfile=/root/secrets/cephfs-kube4.key,_netdev,noatime 0 0
 ```
 
-## create bash script to run "mount -a"
+Create bash script to run "mount -a" in case cephfs is not mounted successfully right after boot.  
+Do the following on each node:
+```
+mkdir /root/cronjobs
+chmod 700 /root/cronjobs
 
-## Deploy kubevirt
+nano /root/cronjobs/fstab-mount-retry
+# /root/cronjobs/fstab-mount-retry:
+if ! mountpoint -q -- "/mnt/cephfs/$HOSTNAME"; then
+  mount -a;
+fi
+
+chmod 700 /root/cronjobs/fstab-mount-retry
+
+nano /etc/cron.d/fstab-mount-retry
+# /etc/cron.d/fstab-mount-retry:
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+*/5 * * * *   root    /root/cronjobs/fstab-mount-retry
+```
+
+## Install Kubernetes
+
+
+## Deploy Kubevirt
 ```bash
 export KUBEVIRT_VERSION=$(curl -s https://api.github.com/repos/kubevirt/kubevirt/releases|grep tag_name|sort -V | tail -1 | awk -F':' '{print $2}' | sed 's/,//' | xargs | cut -d'-' -f1)
 wget  https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml
