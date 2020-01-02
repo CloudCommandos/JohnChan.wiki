@@ -1,13 +1,13 @@
 Use root account for all steps.  
 
-## setup interfaces
+## Setup Network
 
-### disable cloud-init network config
+Disable cloud-init network config
 ```bash
 echo "network: {config: disabled}" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
 ```
 
-### edit /etc/netplan/50-cloud-init.yaml of each node
+Edit /etc/netplan/50-cloud-init.yaml of each node  
 kube1:
 ```bash
 nano /etc/netplan/50-cloud-init.yaml
@@ -86,7 +86,7 @@ netplan generate --debug
 netplan apply
 ```
 
-## update /etc/hosts
+Update /etc/hosts
 ```yaml
 ...
 10.0.1.1 kube1
