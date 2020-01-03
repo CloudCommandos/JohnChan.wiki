@@ -119,12 +119,32 @@ ssh-copy-id kube3
 ssh-copy-id kube4
 ```
 
+## Install NTP
+Install and configure NTP on all nodes
+```bash
+apt-get install ntp
+```
+change default ntp configuration's NTP server pool
+```bash
+nano /etc/ntp.conf
+
+...
+pool 0.sg.pool.ntp.org iburst
+pool 1.sg.pool.ntp.org iburst
+pool 2.sg.pool.ntp.org iburst
+pool 3.sg.pool.ntp.org iburst
+...
+```
+```bash
+systemctl restart ntp
+```
+
+## Install Ceph
 Install python-minimal on all nodes (required by ceph-deploy)
 ```bash
 apt-get install -y python-minimal
 ```
 
-## Install Ceph
 ```bash
 apt-get install -y apt-transport-https curl
 wget -q -O- 'https://download.ceph.com/keys/release.asc' | apt-key add -
