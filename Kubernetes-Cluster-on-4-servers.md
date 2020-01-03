@@ -143,6 +143,7 @@ Edit ceph.conf
 ```bash
 nano ceph.conf
 	# change ip to kube1-ceph's ip
+        mon_host = 10.1.1.1
 	# and add in the following:
 	public network = 10.1.1.0/24
 ```
