@@ -629,7 +629,7 @@ apt-mark hold kubelet kubeadm kubectl
 
 On one master node:
 ```bash
-kubeadm init --control-plane-endpoint "10.0.1.99:6443" --upload-certs
+kubeadm init --control-plane-endpoint "10.0.1.99:6443" --upload-certs --pod-network-cidr=192.168.0.0/16
 ```
 The above command will output two join commands, one for joining in master nodes and another for worker nodes.
 Run the commands on the rest of the nodes accordingly.
