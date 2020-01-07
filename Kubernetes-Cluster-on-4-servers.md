@@ -650,7 +650,35 @@ Then remove taint from all master nodes so that they can host regular workloads:
 kubectl taint nodes --all node-role.kubernetes.io/master-
 ```
 
-## Optional: Deploy Kubevirt
+## Optional: Deploy Virtual Machines on Kubernetes
+You can choose between Virtlet or Kubevirt to deploy VMs on Kubernetes.  
+The recommended option is Virtlet as Virtlet allows you to manage your VMs as if they are pods running in Kubernetes.  
+This means that StatefulSets, Deployments, HorizontalPodAutoScaling etc. apply to your VMs as well.
+
+### Option 1: Deploy Virtlet
+Label all your nodes with `extraRuntime=virtlet`
+```bash
+kubectl label node kube1 extraRuntime=virtlet
+kubectl label node kube2 extraRuntime=virtlet
+kubectl label node kube3 extraRuntime=virtlet
+kubectl label node kube4 extraRuntime=virtlet
+```
+Create image translation configmap. An example config is given here.
+```bash
+curl https://raw.githubusercontent.com/Mirantis/virtlet/master/deploy/images.yaml >images.yaml
+kubectl create configmap -n kube-system virtlet-image-translations --from-file images.yaml
+```
+Download the Virtlet command line tool. Change the version accordingly.
+```bash
+curl -SL -o virtletctl https://github.com/Mirantis/virtlet/releases/download/v1.5.1/virtletctl
+chmod +x virtletctl
+```
+Deploy Virtlet DaemonSet
+```bash
+./virtletctl gen | kubectl apply -f -
+```
+
+### Option 2: Deploy Kubevirt Operator
 ```bash
 export KUBEVIRT_VERSION=$(curl -s https://api.github.com/repos/kubevirt/kubevirt/releases|grep tag_name|sort -V | tail -1 | awk -F':' '{print $2}' | sed 's/,//' | xargs | cut -d'-' -f1)
 wget  https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml
@@ -659,4 +687,9 @@ wget https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/
 kubectl apply -f kubevirt-cr.yaml
 curl -L -o virtctl https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/virtctl-${KUBEVIRT_VERSION}-linux-amd64
 chmod +x virtctl
+```
+
+### Deploy Virtual Machine
+```bash
+
 ```
