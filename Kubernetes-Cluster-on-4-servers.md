@@ -656,6 +656,16 @@ The recommended option is Virtlet as Virtlet allows you to manage your VMs as if
 This means that StatefulSets, Deployments, HorizontalPodAutoScaling etc. apply to your VMs as well.
 
 ### Option 1: Deploy Virtlet
+Install CRI Proxy on all nodes.  
+Download the cri proxy package. Change the version accordingly.
+```bash
+wget https://github.com/Mirantis/criproxy/releases/download/v0.14.0/criproxy_0.14.0_amd64.deb
+```
+Install the package and select dockershim when prompted.
+```bash
+dpkg -i criproxy_0.14.0_amd64.deb
+```
+
 Label all your nodes with `extraRuntime=virtlet`
 ```bash
 kubectl label node kube1 extraRuntime=virtlet
