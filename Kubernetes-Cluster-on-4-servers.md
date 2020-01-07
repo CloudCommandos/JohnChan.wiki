@@ -423,7 +423,7 @@ Cephfs directories will be mounted inside /mnt/cephfs
 /mnt/cephfs/kube4 will use client.kube4 ceph key  
 /mnt/cephfs/shares will use client.shares ceph key  
 
-Mount cephfs using /etc/fstab
+Mount cephfs using /etc/fstab  
 kube1:
 ```bash
 mkdir -p /mnt/cephfs/kube1 /mnt/cephfs/shares
