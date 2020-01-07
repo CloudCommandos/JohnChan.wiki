@@ -668,6 +668,11 @@ Create image translation configmap. An example config is given here.
 curl https://raw.githubusercontent.com/Mirantis/virtlet/master/deploy/images.yaml >images.yaml
 kubectl create configmap -n kube-system virtlet-image-translations --from-file images.yaml
 ```
+Create virtlet config to disable KVM
+```bash
+kubectl create configmap -n kube-system virtlet-config --from-literal=disable_kvm=y
+```
+
 Download the Virtlet command line tool. Change the version accordingly.
 ```bash
 curl -SL -o virtletctl https://github.com/Mirantis/virtlet/releases/download/v1.5.1/virtletctl
