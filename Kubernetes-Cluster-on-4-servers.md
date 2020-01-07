@@ -452,21 +452,26 @@ nano /etc/fstab
 	10.1.1.4:6789:/kube4  /mnt/cephfs/kube4 ceph name=kube4,secretfile=/root/secrets/cephfs-kube4.key,_netdev,noatime 0 0
 ```
 
+## Optional: Create Cron Job to ensure cephfs directories are mounted
 Create bash script to run "mount -a" in case cephfs is not mounted successfully after boot.  
-This can happen when multiple servers are rebooting and as a result ceph loses quorum.  
+Cephfs may fail to mount on boot when multiple servers are rebooting and as a result ceph loses quorum.  
+
 Do the following on each node:
-```
+```bash
 mkdir /root/cronjobs
 chmod 700 /root/cronjobs
-
+```
+```bash
 nano /root/cronjobs/fstab-mount-retry
 # /root/cronjobs/fstab-mount-retry:
 if ! mountpoint -q -- "/mnt/cephfs/$HOSTNAME"; then
   mount -a;
 fi
-
+```
+```bash
 chmod 700 /root/cronjobs/fstab-mount-retry
-
+```
+```bash
 nano /etc/cron.d/fstab-mount-retry
 # /etc/cron.d/fstab-mount-retry:
 SHELL=/bin/sh
