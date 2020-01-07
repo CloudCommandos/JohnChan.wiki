@@ -655,7 +655,7 @@ You can choose between Virtlet or Kubevirt to deploy VMs on Kubernetes.
 The recommended option is Virtlet as Virtlet allows you to manage your VMs as if they are pods running in Kubernetes.  
 This means that StatefulSets, Deployments, HorizontalPodAutoScaling etc. apply to your VMs as well.
 
-### Option 1: Deploy Virtlet
+### Option 1: Deploy Virtlet (To be completed ...)
 Install CRI Proxy on all nodes.  
 Download the cri proxy package. Change the version accordingly.
 ```bash
