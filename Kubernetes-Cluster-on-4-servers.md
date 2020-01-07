@@ -452,7 +452,8 @@ nano /etc/fstab
 	10.1.1.4:6789:/kube4  /mnt/cephfs/kube4 ceph name=kube4,secretfile=/root/secrets/cephfs-kube4.key,_netdev,noatime 0 0
 ```
 
-Create bash script to run "mount -a" in case cephfs is not mounted successfully right after boot.  
+Create bash script to run "mount -a" in case cephfs is not mounted successfully after boot.  
+This can happen when multiple servers are rebooting and as a result ceph loses quorum.  
 Do the following on each node:
 ```
 mkdir /root/cronjobs
@@ -470,7 +471,7 @@ nano /etc/cron.d/fstab-mount-retry
 # /etc/cron.d/fstab-mount-retry:
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-*/5 * * * *   root    /root/cronjobs/fstab-mount-retry
+*/30 * * * *   root    /root/cronjobs/fstab-mount-retry
 ```
 
 ## Install Docker
@@ -603,7 +604,7 @@ Then remove taint from all master nodes so that they can host regular workloads:
 kubectl taint nodes --all node-role.kubernetes.io/master-
 ```
 
-## Deploy Kubevirt
+## Optional: Deploy Kubevirt
 ```bash
 export KUBEVIRT_VERSION=$(curl -s https://api.github.com/repos/kubevirt/kubevirt/releases|grep tag_name|sort -V | tail -1 | awk -F':' '{print $2}' | sed 's/,//' | xargs | cut -d'-' -f1)
 wget  https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml
