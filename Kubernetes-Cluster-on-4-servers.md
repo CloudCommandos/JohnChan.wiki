@@ -1,4 +1,13 @@
-Use root account for all steps.  
+## Assumptions
+* All 4 servers are running Ubuntu 18.04.3 LTS
+* You have access to all 4 servers via SSH or Out Of Band management
+* /dev/sda1 is used as EFI boot directory and is mounted at `/boot/efi`
+* /dev/sda2 is used as root file system and is mounted at `/`
+* /dev/sdb is used as local disk and is mounted at '/mnt/sdb'
+* All other HDDs and SSDs will be used as Ceph's OSDs (steps included in this guide)
+**Use root account for all steps.**  
+
+---
 
 ## Setup Network
 
