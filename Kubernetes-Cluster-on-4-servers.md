@@ -501,6 +501,38 @@ apt-get update
 apt-get install -y docker-ce docker-ce-cli containerd.io
 ```
 
+### Optional: Change Docker's Data Directory
+If each servers' root file system has limited disk space, you can move Docker's data directory to another mounted disk.  
+In our case we will be using /dev/sdb, which is mounted at /mnt/sdb.  
+The /etc/fstab entry is as such:
+```yaml
+UUID=<UUID of /dev/sdb> /mnt/sdb ext4 defaults 0 0
+```
+If Kubernetes has already been installed, you need to stop Kubelet service first
+```bash
+systemctl stop kubelet
+```
+Stop Docker service
+```bash
+systemctl stop docker
+```
+Move Docker data directory into /dev/sdb
+```bash
+mv /var/lib/docker /mnt/sdb/
+```
+Create symbolic link at /var/lib/docker and point to where the Docker data directory resides
+```bash
+ln -s /mnt/sdb/docker /var/lib/docker
+```
+Start Docker service
+```bash
+systemctl start docker
+```
+If Kubernetes has already been installed, start Kubelet service
+```bash
+systemctl start kubelet
+```
+
 ## Set Up Heartbeat for Kubernetes Control Plane Virtual IP
 ```bash
 nano /etc/sysctl.conf
