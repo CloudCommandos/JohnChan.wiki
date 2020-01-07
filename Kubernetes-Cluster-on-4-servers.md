@@ -153,7 +153,7 @@ apt update
 apt install -y ceph-deploy
 ```
 
-## Deploy Ceph
+### Deploy Ceph
 ```bash
 mkdir my-ceph
 cd my-ceph
@@ -452,7 +452,7 @@ nano /etc/fstab
 	10.1.1.4:6789:/kube4  /mnt/cephfs/kube4 ceph name=kube4,secretfile=/root/secrets/cephfs-kube4.key,_netdev,noatime 0 0
 ```
 
-## Optional: Create Cron Job to ensure cephfs directories are mounted
+### Optional: Create Cron Job to ensure cephfs directories are mounted
 Create bash script to run "mount -a" in case cephfs is not mounted successfully after boot.  
 Cephfs may fail to mount on boot when multiple servers are rebooting and as a result ceph loses quorum.  
 
