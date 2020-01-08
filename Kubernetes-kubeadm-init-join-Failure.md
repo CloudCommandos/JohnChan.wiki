@@ -1,6 +1,5 @@
-Clear configurations on the node that failed
+Clear configurations on the node that failed. Some 
 ```bash
-kubeadm reset
 kubeadm reset -f
 systemctl stop kubelet
 systemctl stop docker
