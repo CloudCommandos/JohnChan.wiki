@@ -30,3 +30,10 @@ EnvironmentFile=-/etc/default/kubelet
 ExecStart=
 ExecStart=/usr/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_CONFIG_ARGS $KUBELET_KUBEADM_ARGS $KUBELET_EXTRA_ARGS
 ```
+
+Reload systemd configuration
+```
+systemctl daemon-reload
+```
+
+Run the kubeadm init or join command. It will work this time.
