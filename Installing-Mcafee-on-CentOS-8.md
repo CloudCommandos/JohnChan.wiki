@@ -3,8 +3,7 @@ download the free trial version of [McAfee Endpoint Security for Linux Threat Pr
 
 ```bash
 tar -zxvf McAfeeTP-10.6.7-118-Eval-standalone.tar.gz
-rpm -ivh MFErt.i686.rpm
-rpm -ivh MFEma.x86_64.rpm
+./install-mfetp.sh
 
-/etc/init.d/ma status
+/etc/init.d/cma status
 ```
