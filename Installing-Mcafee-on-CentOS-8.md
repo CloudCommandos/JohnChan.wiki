@@ -8,13 +8,19 @@ tar -zxvf McAfeeTP-10.6.7-118-Eval-standalone.tar.gz
 /etc/init.d/cma status
 ```
 
-on-demand file scan
+On-demand file scan
 ```bash
 /opt/McAfee/ens/tp/bin/mfetpcli --oasactivitylog enable
 ```
 
-system scan
+System scan
 ```bash
 /opt/isec/ens/threatprevention/bin/isecav --listtasks
 /opt/isec/ens/threatprevention/bin/isecav --runtask --index 1
+```
+
+Update signatures
+```bash
+/opt/isec/ens/threatprevention/bin/isecav --listtasks
+/opt/isec/ens/threatprevention/bin/isecav --runtask --index 3
 ```
