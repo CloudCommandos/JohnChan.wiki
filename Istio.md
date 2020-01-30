@@ -11,3 +11,7 @@ Add istioctl client into your path
 ```bash
 export PATH=$PWD/bin:$PATH
 ```
+Install the default profile of Istio into the k8s cluster
+```bash
+istioctl manifest apply
+```
