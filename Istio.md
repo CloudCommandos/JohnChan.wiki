@@ -20,3 +20,49 @@ Label namespace accordingly for the Istio sidecar injector to inject sidecar con
 ```bash
 kubectl label namespace <namespace> istio-injection=enabled
 ```
+
+Create Istio gateway
+```bash
+kubectl apply -f - <<EOF
+apiVersion: networking.istio.io/v1alpha3
+kind: Gateway
+metadata:
+  name: jay-admin-gateway
+  namespace: jay-admin
+spec:
+  selector:
+    istio: ingressgateway # use Istio default gateway implementation
+  servers:
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    hosts:
+    - "confluence.sunnyburst.com"
+EOF
+```
+
+Create Virtual Service to route traffic coming into that gateway
+```bash
+kubectl apply -f - <<EOF
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: confluence
+  namespace: jay-admin
+spec:
+  hosts:
+  - "confluence.sunnyburst.com"
+  gateways:
+  - jay-admin-gateway
+  http:
+  - match:
+    - uri:
+        prefix: /
+    route:
+    - destination:
+        port:
+          number: 8090
+        host: confluence
+EOF
+```
