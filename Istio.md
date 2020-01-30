@@ -15,3 +15,8 @@ Install the default profile of Istio into the k8s cluster
 ```bash
 istioctl manifest apply
 ```
+
+Label namespace accordingly for the Istio sidecar injector to inject sidecar containers into the corresponding pods  
+```bash
+kubectl label namespace <namespace> istio-injection=enabled
+```
