@@ -70,3 +70,20 @@ spec:
         host: confluence
 EOF
 ```
+
+Create root cert
+```bash
+apt-get install -y openssl
+openssl req -x509 -sha256 -nodes -days 99999 -newkey rsa:2048 -subj '/O=rootca Inc./CN=sunnyburst.com' -keyout sunnyburst_ca.key -out sunnyburst_ca.crt
+```
+
+Create Confluence self-signed cert
+```bash
+openssl req -out confluence.sunnyburst.com.csr -newkey rsa:2048 -nodes -keyout confluence.sunnyburst.com.key -subj "/CN=confluence.sunnyburst.com/O=confluence"
+openssl x509 -req -days 99999 -CA sunnyburst_ca.crt -CAkey sunnyburst_ca.key -set_serial 0 -in confluence.sunnyburst.com.csr -out confluence.sunnyburst.com.crt
+```
+
+Create k8s secret for self-signed cert
+```bash
+kubectl create -n istio-system secret tls confluence_gateway_cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
+```
