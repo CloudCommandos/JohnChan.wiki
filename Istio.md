@@ -85,5 +85,5 @@ openssl x509 -req -days 99999 -CA sunnyburst_ca.crt -CAkey sunnyburst_ca.key -se
 
 Create k8s secret for self-signed cert
 ```bash
-kubectl create -n istio-system secret tls confluence-gateway-cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
+kubectl create -n jay-admin secret tls confluence-gateway-cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
 ```
