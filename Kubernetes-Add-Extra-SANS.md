@@ -1,7 +1,9 @@
+Export current master node's config
 ```bash
 kubeadm config view > /root/kubeadmconf.yml
 ```
 
+Edit the exported config and add in the certSANS parameter
 ```yaml
 apiServer:
   certSANs:
@@ -29,6 +31,7 @@ networking:
 scheduler: {}
 ```
 
+Replace current Api-Server certs
 ```bash
 kubeadm config upload from-file --config /root/kubeadmconf.yml
 cd /etc/kubernetes/pki
