@@ -11,9 +11,13 @@ Add istioctl client into your path
 ```bash
 export PATH=$PWD/bin:$PATH
 ```
-Install the default profile of Istio into the k8s cluster
+Install the default profile of Istio into the k8s cluster with tls flags
 ```bash
-istioctl manifest apply
+istioctl manifest apply \
+  --set values.gateways.istio-ingressgateway.sds.enabled=true \
+  --set values.global.k8sIngress.enabled=true \
+  --set values.global.k8sIngress.enableHttps=true \
+  --set values.global.k8sIngress.gatewayName=ingressgateway
 ```
 
 Label namespace accordingly for the Istio sidecar injector to inject sidecar containers into the corresponding pods  
