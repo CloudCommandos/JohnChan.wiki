@@ -1,3 +1,5 @@
+Tested on Kubernetes v1.17  
+
 Export current master node's config
 ```bash
 kubeadm config view > /root/kubeadmconf.yml
