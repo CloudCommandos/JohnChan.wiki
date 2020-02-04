@@ -94,7 +94,12 @@ Create k8s secret for self-signed cert
 kubectl create -n jay-admin secret tls confluence-gateway-cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
 ```
 
-Check gateway listeners
+Check missing ingress gateway listeners
 ```bash
 istioctl proxy-config listeners -n istio-system <your_istio_ingressgateway_podname>
+```
+
+Check ingress gateway listeners in detail
+```bash
+istioctl pc listeners -n istio-system -o json <your_istio_ingressgateway_podname>
 ```
