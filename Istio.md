@@ -110,7 +110,7 @@ Check ingress gateway listeners in detail
 istioctl pc listeners -n istio-system -o json <your_istio_ingressgateway_podname>
 ```
 
-For HTTPS workloads make sure that their K8s Service Objects have port name specified as `http-query`. E.g.:
+For HTTPS workloads make sure that their K8s Service Objects have port name prefixed with `http`. E.g.:
 ```yaml
 apiVersion: v1
 kind: Service
