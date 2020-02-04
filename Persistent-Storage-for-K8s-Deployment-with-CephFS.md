@@ -12,7 +12,7 @@ kubectl create secret generic cephfs-pass -n YOUR_NAME_SPACE --from-literal=key=
 Mount the CephFS root directory first and create a directory for your deployment's persistent storage
 ```bash
 mkdir /mnt/temp_cephfs
-mount -t ceph 10.0.1.1:6789:/ /mnt/temp_cephfs -o name=admin,secret=<THE_COPIED_KEY>
+mount -t ceph 10.1.1.1:6789:/ /mnt/temp_cephfs -o name=admin,secret=<THE_COPIED_KEY>
 cd /mnt/temp_cephfs
 mkdir -p directory/in/cephfs_root
 ```
@@ -57,9 +57,9 @@ spec:
       - name: mariadb-persistent-storage
         cephfs:
           monitors:
-            - 10.0.1.1:6789
-            - 10.0.1.2:6789
-            - 10.0.1.3:6789
+            - 10.1.1.1:6789
+            - 10.1.1.2:6789
+            - 10.1.1.3:6789
           user: admin
           secretRef:
             name: cephfs-pass
