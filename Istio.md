@@ -74,22 +74,23 @@ EOF
 Create root cert
 ```bash
 apt-get install -y openssl
-openssl req -x509 -sha256 -nodes -days 99999 -newkey rsa:2048 -subj '/O=rootca Inc./CN=sunnyburst.com' -keyout sunnyburst_ca.key -out sunnyburst_ca.crt
+openssl req -x509 -sha256 -nodes -days 99999 -newkey rsa:2048 -subj '/O=rootca Inc./CN=istio' -keyout istio_ca.key -out istio_ca.crt
 ```
 
-Create Confluence self-signed cert
+Create Confluence self-signed certs
 ```bash
+openssl req -out istio-ingressgateway.csr -newkey rsa:2048 -nodes -keyout istio-ingressgateway.key -subj "/CN=istio-ingressgateway/O=istio"
+openssl x509 -req -days 99999 -CA istio_ca.crt -CAkey istio_ca.key -set_serial 0 -in istio-ingressgateway.csr -out istio-ingressgateway.crt
+
 openssl req -out confluence.sunnyburst.com.csr -newkey rsa:2048 -nodes -keyout confluence.sunnyburst.com.key -subj "/CN=confluence.sunnyburst.com/O=confluence"
-openssl x509 -req -days 99999 -CA sunnyburst_ca.crt -CAkey sunnyburst_ca.key -set_serial 0 -in confluence.sunnyburst.com.csr -out confluence.sunnyburst.com.crt
+openssl x509 -req -days 99999 -CA istio_ca.crt -CAkey istio_ca.key -set_serial 0 -in confluence.sunnyburst.com.csr -out confluence.sunnyburst.com.crt
 ```
 
 Create k8s secret for self-signed cert
 ```bash
-kubectl create -n jay-admin secret tls confluence-gateway-cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
-
 kubectl create -n istio-system secret tls istio-ingressgateway-certs \
---key confluence.sunnyburst.com.key \
---cert confluence.sunnyburst.com.crt
+--key istio-ingressgateway.key \
+--cert istio-ingressgateway.crt
 
 kubectl create -n istio-system secret tls confluence-gateway-cert \
 --key confluence.sunnyburst.com.key \
