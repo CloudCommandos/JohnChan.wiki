@@ -18,12 +18,6 @@ istioctl manifest apply \
   --set values.global.k8sIngress.enabled=true \
   --set values.global.k8sIngress.enableHttps=true \
   --set values.global.k8sIngress.gatewayName=ingressgateway
-
-istioctl manifest generate \
---set values.gateways.istio-egressgateway.enabled=false \
---set values.gateways.istio-ingressgateway.sds.enabled=true > \
-$HOME/istio-ingressgateway.yaml
-$ kubectl apply -f $HOME/istio-ingressgateway.yaml
 ```
 
 Label namespace accordingly for the Istio sidecar injector to inject sidecar containers into the corresponding pods  
@@ -92,6 +86,14 @@ openssl x509 -req -days 99999 -CA sunnyburst_ca.crt -CAkey sunnyburst_ca.key -se
 Create k8s secret for self-signed cert
 ```bash
 kubectl create -n jay-admin secret tls confluence-gateway-cert --key confluence.sunnyburst.com.key --cert confluence.sunnyburst.com.crt
+
+kubectl create -n istio-system secret tls istio-ingressgateway-certs \
+--key confluence.sunnyburst.com.key \
+--cert confluence.sunnyburst.com.crt
+
+kubectl create -n jay-admin secret tls confluence-gateway-cert \
+--key confluence.sunnyburst.com.key \
+--cert confluence.sunnyburst.com.crt
 ```
 
 Check missing ingress gateway listeners
