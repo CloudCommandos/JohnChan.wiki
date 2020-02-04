@@ -1,17 +1,26 @@
 ### Install Istio
 Download the latest Istio release
 ```bash
+cd $HOME
 curl -L https://istio.io/downloadIstio | sh -
 ```
-Move into the extracted directory
+
+Option 1: Temporarily add istioctl client into your path  
 ```bash
 cd istio-1.4.3
-```
-Add istioctl client into your path
-```bash
 export PATH=$PWD/bin:$PATH
 ```
-Install the default profile of Istio into the k8s cluster with tls flags
+or  
+Option 2: Add istioctl client into your account's path persistently
+```bash
+nano ~/.profile
+
+   #...
+   export PATH=$PATH:$HOME/istio-1.4.3/bin
+```
+
+Install the default profile of Istio into the k8s cluster with tls flags.  
+SDS allows Istio to retrieve certs from K8s secrets and inject them into your containers.
 ```bash
 istioctl manifest apply \
   --set values.gateways.istio-ingressgateway.sds.enabled=true \
@@ -77,7 +86,7 @@ apt-get install -y openssl
 openssl req -x509 -sha256 -nodes -days 99999 -newkey rsa:2048 -subj '/O=rootca Inc./CN=istio' -keyout istio_ca.key -out istio_ca.crt
 ```
 
-Create Confluence self-signed certs
+Create self-signed certs for istio ingress gateway and your application (e.g. Confluence)
 ```bash
 openssl req -out istio-ingressgateway.csr -newkey rsa:2048 -nodes -keyout istio-ingressgateway.key -subj "/CN=istio-ingressgateway/O=istio"
 openssl x509 -req -days 99999 -CA istio_ca.crt -CAkey istio_ca.key -set_serial 0 -in istio-ingressgateway.csr -out istio-ingressgateway.crt
@@ -100,12 +109,13 @@ kubectl create -n istio-system secret tls confluence-gateway-cert \
 --cert confluence.sunnyburst.com.crt
 ```
 
-Check missing ingress gateway listeners
+Optional: Check missing ingress gateway listeners
 ```bash
 istioctl proxy-config listeners -n istio-system <your_istio_ingressgateway_podname>
 ```
+E.g. if port 443 is missing then there is an error in the istio-proxy container of your istio-ingressgateway pod. You can see the logs of the container for more info.  
 
-Check ingress gateway listeners in detail
+Optional: Check ingress gateway listeners in detail
 ```bash
 istioctl pc listeners -n istio-system -o json <your_istio_ingressgateway_podname>
 ```
