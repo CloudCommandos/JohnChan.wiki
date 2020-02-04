@@ -109,22 +109,3 @@ Check ingress gateway listeners in detail
 ```bash
 istioctl pc listeners -n istio-system -o json <your_istio_ingressgateway_podname>
 ```
-
-For HTTPS workloads make sure that their K8s Service Objects have port name specified as `http-query`. E.g.:
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: confluence
-  namespace: jay-admin
-  labels:
-    app: confluence
-spec:
-  ports:
-    - name: http-query
-      protocol: TCP
-      port: 8090
-      targetPort: 8090
-  selector:
-    app: confluence
-```
