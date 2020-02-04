@@ -86,12 +86,15 @@ openssl req -out confluence.sunnyburst.com.csr -newkey rsa:2048 -nodes -keyout c
 openssl x509 -req -days 99999 -CA istio_ca.crt -CAkey istio_ca.key -set_serial 0 -in confluence.sunnyburst.com.csr -out confluence.sunnyburst.com.crt
 ```
 
-Create k8s secret for self-signed cert
+Create k8s secret with self-signed cert for Istio ingress gateway
 ```bash
 kubectl create -n istio-system secret tls istio-ingressgateway-certs \
 --key istio-ingressgateway.key \
 --cert istio-ingressgateway.crt
+```
 
+Create k8s secret with self-signed cert for confluence (or any other app)
+```bash
 kubectl create -n istio-system secret tls confluence-gateway-cert \
 --key confluence.sunnyburst.com.key \
 --cert confluence.sunnyburst.com.crt
