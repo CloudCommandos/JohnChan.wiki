@@ -91,7 +91,7 @@ kubectl create -n istio-system secret tls istio-ingressgateway-certs \
 --key confluence.sunnyburst.com.key \
 --cert confluence.sunnyburst.com.crt
 
-kubectl create -n jay-admin secret tls confluence-gateway-cert \
+kubectl create -n istio-system secret tls confluence-gateway-cert \
 --key confluence.sunnyburst.com.key \
 --cert confluence.sunnyburst.com.crt
 ```
