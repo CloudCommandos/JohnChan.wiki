@@ -8,7 +8,7 @@ tar -zxvf McAfeeTP-10.6.7-118-Eval-standalone.tar.gz
 /etc/init.d/cma status
 ```
 
-On-demand file scan
+On-demand file scan logging
 ```bash
 /opt/McAfee/ens/tp/bin/mfetpcli --oasactivitylog enable
 ```
