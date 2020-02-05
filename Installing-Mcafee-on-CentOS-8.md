@@ -13,6 +13,11 @@ On-demand file scan logging
 /opt/McAfee/ens/tp/bin/mfetpcli --oasactivitylog enable
 ```
 
+Check Versions
+```bash
+/opt/McAfee/ens/tp/bin/mfetpcli --version
+```
+
 System scan
 ```bash
 /opt/isec/ens/threatprevention/bin/isecav --listtasks
