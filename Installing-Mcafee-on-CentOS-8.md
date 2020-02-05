@@ -24,3 +24,6 @@ Update signatures
 /opt/isec/ens/threatprevention/bin/isecav --listtasks
 /opt/isec/ens/threatprevention/bin/isecav --runtask --index 3
 ```
+
+Useful Links:
+[Manual DAT Updates for Mcafee Endpoint Security for Linux](https://kc.mcafee.com/corporate/index?page=content&id=KB88234)
