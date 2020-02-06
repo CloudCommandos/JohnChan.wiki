@@ -1,4 +1,4 @@
-download the free trial version of [McAfee Endpoint Security for Linux Threat Prevention](https://www.mcafee.com/enterprise/en-us/downloads/trials.html?pid=endpoint-security)  
+Download the free trial version of [McAfee Endpoint Security for Linux Threat Prevention](https://www.mcafee.com/enterprise/en-us/downloads/trials.html?pid=endpoint-security)  
 
 This guide uses McAfee ENSLTP v10.6.7  
 
