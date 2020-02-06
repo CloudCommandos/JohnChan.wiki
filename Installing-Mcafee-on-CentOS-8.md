@@ -11,6 +11,7 @@ tar -zxvf McAfeeTP-10.6.7-118-Eval-standalone.tar.gz
 On-demand file scan logging
 ```bash
 /opt/McAfee/ens/tp/bin/mfetpcli --oasactivitylog enable
+cat /var/McAfee/ens/log/tp/mfetpdactivity.log
 ```
 
 Check Versions
