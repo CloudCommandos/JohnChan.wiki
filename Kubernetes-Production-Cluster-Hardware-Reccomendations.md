@@ -1,3 +1,14 @@
+# Master Node
+---
+This section is from https://docs.okd.io/latest/install/prerequisites.html#hardware  
+In a highly available OKD cluster with external etcd, a master host needs to meet the minimum requirements and have 1 CPU core and 1.5 GB of memory for each 1000 pods. Therefore, the recommended size of a master host in an OKD cluster of 2000 pods is the minimum requirements of 2 CPU cores and 16 GB of RAM, plus 2 CPU cores and 3 GB of RAM, totaling 4 CPU cores and 19 GB of RAM.
+---
+
+# Worker Node
+---
+This section is from https://docs.okd.io/latest/install/prerequisites.html#hardware  
+The size of a node host depends on the expected size of its workload. As an OKD cluster administrator, you need to calculate the expected workload and add about 10 percent for overhead. For production environments, allocate enough resources so that a node host failure does not affect your maximum capacity.
+---
 
 # etcd
 ---
