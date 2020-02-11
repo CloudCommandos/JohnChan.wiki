@@ -641,7 +641,7 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-On one master node, apply Calico as the networking implementation for the k8s cluster. Change the version to the latest available version.
+On one master node, apply Calico as the networking implementation for the k8s cluster. Change the version accordingly.
 ```bash
 kubectl apply -f https://docs.projectcalico.org/v3.8/manifests/calico.yaml
 ```
