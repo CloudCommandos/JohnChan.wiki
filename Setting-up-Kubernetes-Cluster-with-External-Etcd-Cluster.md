@@ -274,7 +274,15 @@ apiServer:
 
 Initialize k8s cluster
 ```bash
-master1:~#kubeadm init --config kubeadm_config.yml --upload-certs
+master1:~# kubeadm init --config kubeadm_config.yml --upload-certs
+```
+Save the join commands somewhere!
+
+Make kubeconfig persistent
+```bash
+mkdir -p $HOME/.kube
+cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 ### K8s Networking Implementation (Calico)
@@ -313,3 +321,11 @@ sed -i '/--ca-file=/c\          - \"--ca-file=/calico-secrets/etcd-ca\"' ${file}
 
 echo -e "Done!"
 ```
+
+Apply Calico into K8s
+```bash
+master1:~# kubectl apply -f calico.yaml
+```
+
+Form the k8s cluster  
+Use the k8s join commands that you have saved previously. Control plane join commands should be used to join k8s master nodes.
