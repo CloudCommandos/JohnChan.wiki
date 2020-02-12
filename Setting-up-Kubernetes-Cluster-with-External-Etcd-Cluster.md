@@ -276,3 +276,40 @@ Initialize k8s cluster
 ```bash
 master1:~#kubeadm init --config kubeadm_config.yml --upload-certs
 ```
+
+### K8s Networking Implementation (Calico)
+Download Calico k8s template
+```bash
+master1:~# wget https://docs.projectcalico.org/v3.12/getting-started/kubernetes/installation/hosted/calico.yaml
+```
+Run this script to configure external etcd tls connection for Calico. Change the etcd node IP accordingly.
+```bash
+#!/bin/bash
+file="calico.yaml"
+ETCD_INTERNAL_IP=("10.0.1.201" "10.0.1.202" "10.0.1.203")
+
+etcd_endpoints_str=''
+for etcd_ip in ${ETCD_INTERNAL_IP[*]}
+do
+  if [ "$etcd_endpoints_str" == "" ]
+  then
+    etcd_endpoints_str="https://${etcd_ip}:2379"
+  else
+    etcd_endpoints_str="https://${etcd_ip}:2379,$etcd_endpoints_str"
+  fi
+done
+sed -i "/ etcd-ca: /c\  etcd-ca: \"$(cat /etc/kubernetes/pki/etcd/ca.crt | base64 -w 0)\"" ${file}
+sed -i "/ etcd-cert: /c\  etcd-cert: \"$(cat /etc/kubernetes/pki/apiserver-etcd-client.crt | base64 -w 0)\"" ${file}
+sed -i "/ etcd-key: /c\  etcd-key: \"$(cat /etc/kubernetes/pki/apiserver-etcd-client.key | base64 -w 0)\"" ${file}
+
+sed -i "/ etcd_endpoints: /c\  etcd_endpoints: \"${etcd_endpoints_str}\"" ${file}
+sed -i '/ etcd_ca: /c\  etcd_ca: "/calico-secrets/etcd-ca"' ${file}
+sed -i '/ etcd_cert: /c\  etcd_cert: "/calico-secrets/etcd-cert"' ${file}
+sed -i '/ etcd_key: /c\  etcd_key: "/calico-secrets/etcd-key"' ${file}
+
+sed -i '/--cert-file=/c\          - \"--cert-file=/calico-secrets/etcd-cert\"' ${file}
+sed -i '/--key-file=/c\          - \"--key-file=/calico-secrets/etcd-key\"' ${file}
+sed -i '/--ca-file=/c\          - \"--ca-file=/calico-secrets/etcd-ca\"' ${file}
+
+echo -e "Done!"
+```
