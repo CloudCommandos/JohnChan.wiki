@@ -177,6 +177,9 @@ done
 echo -e "${COLOUR1}Done!${NC}"
 ```
 
+## Setup Load Balancer
+For this guide, the Load Balancer(s) is represented by the IP 10.0.1.99. It is configured to redirect traffic coming to 10.0.1.99:6443 to the k8s master node's port 6443 (kube-apiserver). 
+
 ## Setup Multi-Master K8s Cluster
 Run the following bash script on the first k8s master node to install Docker, Kubelet, kubeadm, and kubectl on all k8s nodes. Modify the `#k8s cluster settings` accordingly.
 ```bash
@@ -245,3 +248,31 @@ master1:~# scp etcd1:/etc/kubernetes/pki/apiserver-etcd-client.crt /etc/kubernet
 master1:~# scp etcd1:/etc/kubernetes/pki/apiserver-etcd-client.key /etc/kubernetes/pki/apiserver-etcd-client.key
 ```
 
+Create k8s cluster initialization config, name the file 'kubeadm_config.yml'. The below config is for a k8s cluster that uses Calico as the networking implementation (192.168.0.0/16), you can change the podSubnet according to requirements of your network implementation.
+```yaml
+apiVersion: kubeadm.k8s.io/v1beta2
+kind: ClusterConfiguration
+kubernetesVersion: stable
+controlPlaneEndpoint: "10.0.1.99:6443"
+networking:
+  podSubnet: 192.168.0.0/16
+etcd:
+    external:
+        endpoints:
+        - https://10.0.1.201:2379
+        - https://10.0.1.202:2379
+        - https://10.0.1.203:2379
+        caFile: /etc/kubernetes/pki/etcd/ca.crt
+        certFile: /etc/kubernetes/pki/apiserver-etcd-client.crt
+        keyFile: /etc/kubernetes/pki/apiserver-etcd-client.key
+apiServer:
+  certSANs:
+  - "10.0.1.111"
+  - "10.0.1.112"
+  - "10.0.1.113"
+```
+
+Initialize k8s cluster
+```bash
+master1:~#kubeadm init --config kubeadm_config.yml --upload-certs
+```
