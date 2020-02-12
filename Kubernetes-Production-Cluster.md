@@ -177,6 +177,18 @@ done
 echo -e "${COLOUR1}Done!${NC}"
 ```
 
+### Optional: Delete all etcd keys
+Before using the etcd cluster for a new k8s cluster you should delete away old keys on etcd.
+```bash
+docker run --rm -it \
+--net host \
+-v /etc/kubernetes:/etc/kubernetes k8s.gcr.io/etcd:3.4.3-0 etcdctl \
+--cert /etc/kubernetes/pki/apiserver-etcd-client.crt \
+--key /etc/kubernetes/pki/apiserver-etcd-client.key \
+--cacert /etc/kubernetes/pki/etcd/ca.crt \
+--endpoints https://10.0.1.201:2379 del "" --from-key=true
+```
+
 ## Setup Load Balancer
 For this guide, the Load Balancer(s) is represented by the IP 10.0.1.99. It is configured to redirect traffic coming to 10.0.1.99:6443 to the k8s master node's port 6443 (kube-apiserver). 
 
