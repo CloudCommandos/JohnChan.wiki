@@ -131,7 +131,7 @@ done
 echo -e "${COLOUR1}Initializing etcd CA cert ...${NC}"
 kubeadm init phase certs etcd-ca
 
-for ((i=0; i<${#ETCD_INTERNAL_IP[@]};++i))
+for ((i=${#ETCD_INTERNAL_IP[@]} - 1; i>=0;--i))
 do
   echo -e "${COLOUR1}Generating certs for ${COLOUR2}${ETCD_NODE[$i]}${COLOUR1} ...${NC}"
   kubeadm init phase certs etcd-server --config=/tmp/${ETCD_INTERNAL_IP[$i]}/kubeadmcfg.yaml
@@ -144,7 +144,10 @@ do
   find /etc/kubernetes/pki -not -name ca.crt -not -name ca.key -type f -delete
   # clean up certs that should not be copied off this host
   find /tmp/${ETCD_INTERNAL_IP[$i]} -name ca.key -type f -delete
-  
+done
+
+for ((i=${#ETCD_INTERNAL_IP[@]} - 1; i>=0;--i))
+do
   echo -e "${COLOUR1}Transferring certs to ${COLOUR2}${ETCD_NODE[$i]}${COLOUR1} ...${NC}"
   scp -r /tmp/${ETCD_INTERNAL_IP[$i]}/* ${USER}@${ETCD_INTERNAL_IP[$i]}:
   ssh ${USER}@${ETCD_INTERNAL_IP[$i]} "chown -R root:root pki; rm -rf /etc/kubernetes/pki; mv pki /etc/kubernetes/"
