@@ -1,3 +1,4 @@
+```bash
 sudo kubeadm reset -f
 sudo systemctl stop kubelet
 sudo systemctl stop docker
@@ -11,3 +12,4 @@ sudo ifconfig docker0 down
 sudo ip link delete cni0
 sudo ip link delete flannel.1
 sudo systemctl start docker
+```
