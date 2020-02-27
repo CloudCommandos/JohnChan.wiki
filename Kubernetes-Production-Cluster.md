@@ -143,7 +143,10 @@ do
   # cleanup non-reusable certificates
   find /etc/kubernetes/pki -not -name ca.crt -not -name ca.key -type f -delete
   # clean up certs that should not be copied off this host
-  find /tmp/${ETCD_INTERNAL_IP[$i]} -name ca.key -type f -delete
+  if [[ "$i" != "0" ]]
+  then
+    find /tmp/${ETCD_INTERNAL_IP[$i]} -name ca.key -type f -delete
+  fi
 done
 
 for ((i=${#ETCD_INTERNAL_IP[@]} - 1; i>=0;--i))
