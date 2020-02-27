@@ -260,7 +260,7 @@ echo -e "${COLOUR1}Done!${NC}"
 
 Copy some PKI certs from first etcd node to the first k8s master node
 ```bash
-master1:~# mkdir /etc/kubernetes/pki/etcd
+master1:~# mkdir -p /etc/kubernetes/pki/etcd
 master1:~# scp etcd1:/etc/kubernetes/pki/etcd/ca.crt /etc/kubernetes/pki/etcd/ca.crt
 master1:~# scp etcd1:/etc/kubernetes/pki/apiserver-etcd-client.crt /etc/kubernetes/pki/apiserver-etcd-client.crt
 master1:~# scp etcd1:/etc/kubernetes/pki/apiserver-etcd-client.key /etc/kubernetes/pki/apiserver-etcd-client.key
