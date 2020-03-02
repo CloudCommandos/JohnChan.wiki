@@ -14,6 +14,11 @@ TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 ```
+Apply them to kube-apiserver
+```yaml
+- --tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+- --tls-min-version=VersionTLS12
+```
 
 Use this command to check the cipher suites supported by the service listening at the specified port
 ```bash
