@@ -15,3 +15,11 @@ TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
 TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
 TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 
 ```
+
+Use this command to check the cipher suites supported by the service listening at the specified port
+```bash
+# kubelet
+docker run --network=host --rm -it nablac0d3/sslyze --regular 127.0.0.1:10250
+# api-server
+docker run --network=host --rm -it nablac0d3/sslyze --regular 127.0.0.1:6443
+```
