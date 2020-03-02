@@ -14,10 +14,15 @@ TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 ```
-Apply them to kube-apiserver
+Apply them to kube-apiserver.yaml and kube-controller-manager.yaml
 ```yaml
 - --tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 - --tls-min-version=VersionTLS12
+```
+Apply to kubelet /var/lib/kubelet/config.yaml
+```yaml
+tlsMinVersion: VersionTLS12
+tlsCipherSuites: ['TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256','TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384','TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256']
 ```
 
 Use this command to check the cipher suites supported by the service listening at the specified port
@@ -26,4 +31,8 @@ Use this command to check the cipher suites supported by the service listening a
 docker run --network=host --rm -it nablac0d3/sslyze --regular 127.0.0.1:10250
 # api-server
 docker run --network=host --rm -it nablac0d3/sslyze --regular 127.0.0.1:6443
+```
+Use this command to check which ports your services are listening on
+```bash
+netstat -nlp
 ```
