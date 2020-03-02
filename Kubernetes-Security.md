@@ -14,7 +14,7 @@ TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 ```
-Apply them to kube-apiserver.yaml and kube-controller-manager.yaml
+Apply to kube-apiserver.yaml and kube-controller-manager.yaml
 ```yaml
 - --tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 - --tls-min-version=VersionTLS12
@@ -23,6 +23,10 @@ Apply to kubelet /var/lib/kubelet/config.yaml
 ```yaml
 tlsMinVersion: VersionTLS12
 tlsCipherSuites: ['TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256','TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384','TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256']
+```
+Apply to etcd /etc/kubernetes/manifest/etcd.yaml
+```yaml
+- --cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
 ```
 
 Use this command to check the cipher suites supported by the service listening at the specified port
