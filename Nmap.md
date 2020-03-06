@@ -9,3 +9,4 @@ Enable OS detection, version detection, script scanning, and traceroute (-A)
 
 Useful Links:  
 [Nmap Cheat Sheet](https://hackertarget.com/nmap-cheatsheet-a-quick-reference-guide/)
+[Nmap Tutorial](https://www.networkcomputing.com/networking/nmap-tutorial-common-commands/page/0/2)
