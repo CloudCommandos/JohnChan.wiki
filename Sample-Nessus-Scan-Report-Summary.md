@@ -271,7 +271,7 @@
 #### Risk: None (1) 
 | Vulnerability | Plugin ID | Host | Affected Port(s) + [File Row]| Status | Action | Comments |
 | --- | --- | --- | --- | --- | --- | --- |
-| ICMP Timestamp Request Remote Date Disclosure | dummy | 10.0.1.222 | icmp/0  [Past 1] | Removed | - | - |
+| - | - | - | -/-  [Past 1] | Removed | - | - |
 
 ---
 
