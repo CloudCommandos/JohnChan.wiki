@@ -8,7 +8,7 @@ Assuming that your Ceph monitors are on these IPs and Ports:
 ```
 
 
-## CephFS Volume Mount
+## Method 1: CephFS Volume Mount
 This method is only for single replica deployments or deployments with containers that need to access the same volume. Note that applications should not be writing to the same files concurrently due to file-locking.
 
 Obtain the ceph admin key from the ceph-node. Copy only the key.
@@ -78,7 +78,7 @@ spec:
           path: "/directory/in/cephfs_root/"
 ```
 
-## CephFS Automatic Persistent Volume Provisioning
+## Method 2: CephFS Automatic Persistent Volume Provisioning
 This method is applicable for all types of deployments. However, the previous method is recommended if it's conditions are fulfilled.
 
 Obtain the ceph admin key from the ceph-node. Copy only the key.
