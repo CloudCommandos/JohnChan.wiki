@@ -4,6 +4,7 @@ apt install -y python
 apt install -y python-pip
 apt install -y python-psycopg2
 apt install -y libpq-dev
+apt install nodejs
 ```
 
 Assuming that the `backend_server` project folder is located at `/home/user/`,
