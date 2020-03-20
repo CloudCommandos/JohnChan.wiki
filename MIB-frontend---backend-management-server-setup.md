@@ -34,3 +34,8 @@ Create MIB database
 CREATE DATABASE mib;
 ```
 
+Start the backend server in the background
+```
+cd /home/user/backend_server
+python IssMain.py &
+```
