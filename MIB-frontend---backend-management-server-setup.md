@@ -36,9 +36,11 @@ Create MIB database
 CREATE DATABASE mib;
 ```
 
-Start the backend server in the background
+Start the backend server in the background of a tmux session
 ```
 cd /home/user/backend_server
+
+tmux 
 python IssMain.py &
 ```
 
