@@ -6,6 +6,7 @@ apt install -y python-psycopg2
 apt install -y libpq-dev
 apt install -y nodejs
 snap install serve
+npm install -g webpack webpack-dev-server
 ```
 
 Assuming that the `backend_server` project folder is located at `/var/www`,
