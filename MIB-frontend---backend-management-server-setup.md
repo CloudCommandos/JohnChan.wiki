@@ -8,10 +8,10 @@ apt install -y nodejs
 snap install serve
 ```
 
-Assuming that the `backend_server` project folder is located at `/home/user/`,
+Assuming that the `backend_server` project folder is located at `/var/www`,
 install backend server dependencies
 ```
-cd /home/user/backend_server
+cd /var/www/backend_server
 pip install -r requirements.txt
 ```
 
@@ -38,7 +38,7 @@ CREATE DATABASE mib;
 
 Start the backend server in the background of a tmux session
 ```
-cd /home/user/backend_server
+cd /var/www/backend_server
 
 tmux 
 python IssMain.py &
@@ -47,6 +47,6 @@ python IssMain.py &
 Assuming that the `frontend_server` project folder is located at `/home/user/`,
 Start the frontend server in the background
 ```
-cd /home/user
+cd /var/www
 serve -s frontend_server
 ```
