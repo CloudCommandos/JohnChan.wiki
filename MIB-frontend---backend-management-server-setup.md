@@ -4,7 +4,7 @@ apt install -y python
 apt install -y python-pip
 apt install -y python-psycopg2
 apt install -y libpq-dev
-apt install nodejs
+apt install -y nodejs
 snap install serve
 ```
 
