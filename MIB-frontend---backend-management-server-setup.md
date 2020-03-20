@@ -40,3 +40,10 @@ Start the backend server in the background
 cd /home/user/backend_server
 python IssMain.py &
 ```
+
+Assuming that the `frontend_server` project folder is located at `/home/user/`,
+Start the frontend server in the background
+```
+cd /home/user
+serve -s frontend_server
+```
