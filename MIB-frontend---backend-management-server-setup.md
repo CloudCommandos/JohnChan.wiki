@@ -45,9 +45,15 @@ tmux
 python IssMain.py &
 ```
 
-Assuming that the `frontend_server` project folder is located at `/home/user/`,
-Start the frontend server in the background
+Assuming that the `frontend` project folder is located at `/var/www/`,
+Install dependencies of the frontend server. Commands are listed in `/var/www/frontend/to do.txt`.   
+Then build the frontend server
 ```
-cd /var/www
-serve -s frontend_server
+cd /var/www/frontend/
+npm run build
+```
+Then start the frontend server in the background
+```
+cd /var/www/frontend/
+serve -s build &
 ```
