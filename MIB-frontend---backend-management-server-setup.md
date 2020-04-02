@@ -5,6 +5,7 @@ apt install -y python-pip
 apt install -y python-psycopg2
 apt install -y libpq-dev
 apt install -y nodejs
+apt install -y npm
 npm install -g serve
 npm install -g webpack webpack-dev-server
 ```
