@@ -3,3 +3,5 @@
 * Filter exported scan result by risk rating to easily identify and fix critical / high vulnerabilities.
 * Vulnerabilities arising from self-generated certs used internally only can be accepted.
 * Vulnerabilities related to internal services are of lower priority and if justifiable may be accepted.
+
+* If target ip of the scan is incorrect, Nessus will continue to query the target ip such that your gateway may be congested.
