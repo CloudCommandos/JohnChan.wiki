@@ -75,5 +75,17 @@ Update signatures online
 /opt/isec/ens/threatprevention/bin/isecav --runtask --index 3
 ```
 
+
+Allowing non-sudo users to access log files
+```bash
+cd /var/McAfee/ens/log
+chgrp -Rv st_admin .
+chmod -R g+s,g=rx .
+
+cd /var/McAfee/agent/logs
+chgrp -Rv st_admin .
+chmod -R g+s,g=rx .
+```
+
 Useful Links:  
 [Manual DAT Updates for Mcafee Endpoint Security for Linux](https://kc.mcafee.com/corporate/index?page=content&id=KB88234)
