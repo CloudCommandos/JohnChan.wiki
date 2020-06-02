@@ -80,11 +80,11 @@ Allowing non-sudo users to access log files
 ```bash
 cd /var/McAfee/ens/log
 chgrp -Rv st_admin .
-chmod -R g+s,g=rx .
+chmod -Rv g+s,g=rx .
 
 cd /var/McAfee/agent/logs
 chgrp -Rv st_admin .
-chmod -R g+s,g=rx .
+chmod -Rv g+s,g=rx .
 ```
 
 Useful Links:  
