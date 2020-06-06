@@ -16,6 +16,7 @@
   append true
   <buffer tag,time>
     timekey 1m
+    timekey_wait 10s
   </buffer>
 </match>
 ```
