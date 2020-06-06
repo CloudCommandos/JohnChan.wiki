@@ -12,7 +12,11 @@
 <match test.**>
   @type file
   @id output_file_test
-  path /var/log/td-agent/test
+  path /var/log/td-agent/${tag}/%Y%m%d.%H%M
+  append true
+  <buffer tag,time>
+    timekey 1m
+  </buffer>
 </match>
 ```
 HTTP source type only takes in POST requests.
