@@ -24,3 +24,10 @@ td-agent-gem install activerecord-oracle_enhanced-adapter
   </table>
 </match>
 ```
+
+
+```yaml
+[INPUT]
+    Name       mem
+    Tag        memory_usage
+```
