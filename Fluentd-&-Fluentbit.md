@@ -120,17 +120,35 @@ Add into Fluentbit config
 sudo nano /etc/td-agent-bit/td-agent-bit.conf
 ```
 ```yaml
+
+## Input plugin: This is to read in the latest changes of the specified file
+## based on the offset stored in the specified db file
 [INPUT]
     Name tail
     Tag  test.1
-    Path /var/log/syslog    Refresh_Interval 10s
+    Path /var/log/syslog
+    Refresh_Interval 60s
     DB /etc/td-agent-bit/DB/test.1.db
 
+## Output plugin: This is to forward logs that are tagged with 'test', 'test.*', 'test.*.*' etc.
+## to the specified Host:Port
+## Target Host:Port should be running Fluentd's or Fluentbit's forward input plugin.
 [OUTPUT]
     Name  forward
     Match test.**
     Host          10.0.1.77
     Port          24284
-#    Shared_Key    secret
-    Self_Hostname fluentbit_10.0.1.78
+    Self_Hostname fluentbit_Host2
 ```
+
+Make directory for the tail plugin's db file. This is optional depending on your db file path.
+```
+sudo mkdir /etc/td-agent-bit/DB
+```
+
+Restart Fluentbit (Reload is not available)
+```bash
+sudo systemctl restart td-agent-bit.service
+```
+
+Now Host2's syslog should be forwarded to Host1's Fluentd periodically and stored under `/var/log/td-agent/` or as specified in the output plugin config.
