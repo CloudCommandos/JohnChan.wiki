@@ -154,3 +154,7 @@ sudo systemctl restart td-agent-bit.service
 Now Host2's syslog should be forwarded to Host1's Fluentd periodically and stored under `/var/log/td-agent/` or as specified in the output plugin config.
 
 Fluentbit's binary can be found at `/opt/td-agent-bit/bin/td-agent-bit`
+
+## Fluentbit for Docker containers
+If Host2 is running Docker containers, you can expose container log files through local volume mounts then use fluentbit to access their contents.
+Another solution is to install and run fluentbit as part of the container.
