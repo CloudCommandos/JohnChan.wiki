@@ -152,3 +152,5 @@ sudo systemctl restart td-agent-bit.service
 ```
 
 Now Host2's syslog should be forwarded to Host1's Fluentd periodically and stored under `/var/log/td-agent/` or as specified in the output plugin config.
+
+Fluentbit's binary can be found at `/opt/td-agent-bit/bin/td-agent-bit`
