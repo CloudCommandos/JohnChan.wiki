@@ -1,11 +1,11 @@
-Fluentbit is designed to be a log collector/forwarder while Fluentd is designed to be a log aggregator. This guide demonstrates how to setup such an architecture.
+Fluentbit is designed to be a log collector/forwarder while Fluentd is designed to be a log aggregator. A typical setup is to install Fluentbit in edge nodes to forward logs to a central logger such as a node running Fluentd. This guide demonstrates how to setup such an architecture.
 
 ## Assumptions
 Host1 has ip 10.0.1.77/24
 Host2 has ip 10.0.1.78/24
 All hosts are running with Ubuntu 18.04.
 
-## Install Fluentd on Host1
+## Set up Fluentd on Host1
 
 Download and install Fluentd
 ```bash
@@ -75,3 +75,62 @@ curl -X POST -d 'json={"foo":"bar"}' http://localhost:8888/test.hi1.sub1
 ```
 
 Wait for timekey + timekey_wait amount of time then check for the logs inside `/var/log/td-agent/`
+
+
+## Set up Fluentbit on Host2
+
+Add apt-key
+```bash
+wget -qO - https://packages.fluentbit.io/fluentbit.key | sudo apt-key add -
+```
+
+Update /etc/apt/sources.list
+```bash
+nano /etc/apt/sources.list
+```
+```yaml
+...
+deb https://packages.fluentbit.io/ubuntu/bionic bionic main
+...
+```
+
+Update repository
+```
+sudo apt-get update
+```
+
+Install Fluentbit
+```bash
+sudo apt-get install td-agent-bit
+```
+
+Enable and start Fluentbit
+```bash
+sudo systemctl enable td-agent-bit.service
+sudo systemctl start td-agent-bit.service
+```
+
+Check that Fluentbit is running
+```bash
+sudo systemctl status td-agent-bit.service
+```
+
+Add into Fluentbit config
+```bash
+sudo nano /etc/td-agent-bit/td-agent-bit.conf
+```
+```yaml
+[INPUT]
+    Name tail
+    Tag  test.1
+    Path /var/log/syslog    Refresh_Interval 10s
+    DB /etc/td-agent-bit/DB/test.1.db
+
+[OUTPUT]
+    Name  forward
+    Match test.**
+    Host          10.0.1.77
+    Port          24284
+#    Shared_Key    secret
+    Self_Hostname fluentbit_10.0.1.78
+```
