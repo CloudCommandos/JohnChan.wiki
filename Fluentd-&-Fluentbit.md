@@ -155,6 +155,15 @@ Now Host2's syslog should be forwarded to Host1's Fluentd periodically and store
 
 Fluentbit's binary can be found at `/opt/td-agent-bit/bin/td-agent-bit`
 
-## Fluentbit for Docker containers
-If Host2 is running Docker containers, you can expose container log files through local volume mounts then use fluentbit to access their contents.
-Another solution is to install and run fluentbit as part of the container.
+## Log collection from Docker containers
+### Solution 1
+If Host2 is running Docker containers, you can expose container log files through local volume mounts then use Fluentbit daemon to access their contents.
+
+### Solution 2
+Install and run Fluentbit as part of the container.
+
+### Solution 3
+Store container log files in a mounted shared volume (e.g. NFS), then  
+a). Run Fluentbit container accessing the log files by mounting them from shared volume  
+OR  
+b). Mount log files to VM through shared volume and access them with Fluentbit daemon.
