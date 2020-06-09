@@ -1,3 +1,7 @@
+## Assumptions
+This guide assumes that you have an Oracle DB set up and is able to receive external connections via SQL*Plus.
+This guide is a continuation of 
+
 Install Oracle Instant Client
 * Client Package - Basic or Basic Lite  
 * Client Package - SDK  
@@ -49,6 +53,7 @@ td-agent-gem install activerecord-oracle_enhanced-adapter -v "~> 1.8.2" --no-ri 
 ```
 
 ## Fluentd Node (Host1) td-agent.conf
+Add Input plugin config into `td-agent.conf`. Change to your Oracle DB credentials accordingly. 
 ```yaml
 ...
 <match memory_usage>
@@ -61,8 +66,8 @@ td-agent-gem install activerecord-oracle_enhanced-adapter -v "~> 1.8.2" --no-ri 
   password Oradoc_db1
 
   <table>
-#    table fluentd_log
-#    column_mapping 'timestamp:created_at,Mem.total:mem_total,Mem.used:mem_used'
+    table fluentd_log
+    column_mapping 'timestamp:created_at,Mem.total:mem_total,Mem.used:mem_used'
     # This is the default table because it has no "pattern" argument in <table>
     # The logic is such that if all non-default <table> blocks
     # do not match, the default one is chosen.
@@ -89,6 +94,16 @@ If the error is about conflicting versions of tzinfo, uninstall the tzinfo with 
 td-agent-gem uninstall tzinfo
 ```
 
+Also make sure that you have the following table created in your Oracle DB if you are following this guide to log memory usage.
+```yaml
+CREATE TABLE FLUENTD_LOG
+(
+  ID          NUMBER(8),
+  CREATED_AT  VARCHAR2(50 BYTE),
+  MEM_TOTAL   VARCHAR2(50 BYTE),
+  MEM_USED    VARCHAR2(50 BYTE)
+);
+```
 
 ## Fluentbit Node (Host2) td-agent-bit.conf
 Configure Host2 to send memory usage logs
