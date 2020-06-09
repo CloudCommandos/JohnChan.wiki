@@ -58,6 +58,7 @@ td-agent-gem install activerecord-oracle_enhanced-adapter -v "~> 1.8.2" --no-ri 
 Add Input plugin config into `td-agent.conf`. Change to your Oracle DB credentials accordingly. 
 ```yaml
 ...
+## Output plugin: This is to write memory usage logs tagged as 'memory_usage' into Oracle DB
 <match memory_usage>
   @type sql
   host 10.0.1.77
@@ -111,10 +112,12 @@ CREATE TABLE FLUENTD_LOG
 Configure Host2 to send memory usage logs
 ```yaml
 ...
+## Input plugin: This is to collect memory usage per second
 [INPUT]
     Name       mem
     Tag        memory_usage
 
+## Output plugin: This is to forward logs tagged with 'memory_usage'
 [OUTPUT]
     Name  forward
     Match memory_usage
