@@ -1,5 +1,5 @@
 ## Assumptions
-This guide assumes that you have an Oracle DB set up and is able to receive external connections via SQL*Plus.
+This guide assumes that you have an Oracle DB set up and are able to receive external connections via SQL*Plus.
 This guide is a continuation of [Fluentd and Fluentbit](https://github.com/CloudCommandos/JohnChan/wiki/Fluentd-&-Fluentbit).
 
 
