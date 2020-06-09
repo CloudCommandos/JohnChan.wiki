@@ -22,7 +22,7 @@ unzip path/to/instantclient-sdk-linux.x64-19.6.0.0.0dbru.zip
 
 Install dependency
 ```bash
-apt-get install libaio1
+sudo apt-get install libaio1
 ```
 
 Set environment variables (change the instantclient folder name accordingly)
@@ -48,8 +48,10 @@ td-agent-gem install fluent-plugin-sql -v "~> 0.6.1" --no-ri --no-rdoc
 td-agent-gem install activerecord-oracle_enhanced-adapter -v "~> 1.8.2" --no-ri --no-rdoc
 ```
 
+## Fluentd Node (Host1) td-agent.conf
 ```yaml
-<match test.mem>
+...
+<match memory_usage>
   @type sql
   host 10.0.1.77
   port 1521
@@ -67,11 +69,45 @@ td-agent-gem install activerecord-oracle_enhanced-adapter -v "~> 1.8.2" --no-ri 
     # The default table is required.
   </table>
 </match>
+...
+```
+
+Restart and check the fluentd service
+```bash
+sudo systemctl restart td-agent.service
+sudo systemctl status td-agent.service
+```
+
+If there is an error, you can run
+```bash
+td-agent
+```
+To get more detailed error message.
+
+If the error is about conflicting versions of tzinfo, uninstall the tzinfo with version > 2.0
+```bash
+td-agent-gem uninstall tzinfo
 ```
 
 
+## Fluentbit Node (Host2) td-agent-bit.conf
+Configure Host2 to send memory usage logs
 ```yaml
+...
 [INPUT]
     Name       mem
     Tag        memory_usage
+
+[OUTPUT]
+    Name  forward
+    Match memory_usage
+    Host          10.0.1.77
+    Port          24284
+    Self_Hostname fluentbit_10.0.1.78
+...
+```
+
+Restart Fluentbit on Host2
+```
+sudo systemctl restart td-agent-bit.service
 ```
