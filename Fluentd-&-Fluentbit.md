@@ -1,8 +1,8 @@
 Fluentbit is designed to be a log collector/forwarder while Fluentd is designed to be a log aggregator. A typical setup is to install Fluentbit in edge nodes to forward logs to a central logger such as a node running Fluentd. This guide demonstrates how to setup such an architecture.
 
 ## Assumptions
-Host1 has ip 10.0.1.77/24
-Host2 has ip 10.0.1.78/24
+Host1 has ip 10.0.1.77/24 and serves as our log aggregator node.
+Host2 has ip 10.0.1.78/24 and serves as our edge node.
 All hosts are running with Ubuntu 18.04.
 
 ## Set up Fluentd on Host1
