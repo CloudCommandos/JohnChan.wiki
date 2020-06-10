@@ -1,5 +1,5 @@
 
-## Install Elasticsearch 7
+## Install Elasticsearch and Kibana
 Download and install GPG key
 ```bash
 wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
@@ -17,16 +17,20 @@ echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee 
 
 Update repository and install Elasticsearch
 ```bash
-sudo apt-get update && sudo apt-get install elasticsearch
+sudo apt-get update && sudo apt-get install elasticsearch kibana
 ```
 
-Enable and start Elasticsearch
+Enable and start Elasticsearch and Kibana
 ```bash
 sudo systemctl enable elasticsearch.service
 sudo systemctl start elasticsearch.service
+sudo systemctl enable kibana.service
+sudo systemctl start kibana.service
 ```
 
-Check that Elasticsearch's web portal is up
+
+## Configure Elasticsearch
+Check that Elasticsearch responds to HTTP Get request from localhost
 ```bash
 curl localhost:9200
 ```
@@ -52,8 +56,10 @@ You should see something like this
 }
 ```
 
-## Configure Elasticsearch
 Edit the `network.host` and 'discovery.seedhost' properties according to your setup
+```bash
+nano /etc/elasticsearch/elasticsearch.yml
+```
 ```yaml
 ...
 network.host: 10.0.1.77
@@ -64,5 +70,26 @@ discovery.seed_hosts: ["10.0.1.77"]
 
 Restart Elasticsearch
 ```
-sudo systemctl restart elasticsearch
+sudo systemctl restart elasticsearch.service
+```
+
+Now Elasticsearch should respond to external HTTP GET requests
+
+
+## Configure Kibana
+Edit the `server.host` and 'elasticsearch.hosts' properties according to your setup
+```bash
+nano /etc/elasticsearch/elasticsearch.yml
+```
+```yaml
+...
+server.host: "10.0.1.77"
+...
+elasticsearch.hosts: ["http://localhost:9200"]
+...
+```
+
+Restart Kibana
+```
+sudo systemctl restart kibana.service
 ```
