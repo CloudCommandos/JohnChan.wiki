@@ -93,3 +93,5 @@ Restart Kibana
 ```
 sudo systemctl restart kibana.service
 ```
+
+Default port for Kibana is 5601. You can access Kibana's web portal via: http://localhost:5601/app/kibana
