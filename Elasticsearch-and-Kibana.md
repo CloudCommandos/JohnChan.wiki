@@ -95,3 +95,29 @@ sudo systemctl restart kibana.service
 ```
 
 Default port for Kibana is 5601. You can access Kibana's web portal via: http://localhost:5601/app/kibana
+
+
+## Configure Fluentd
+You should add an output plugin configuration to your Fluentd instance(s) to forward logs to Elasticsearch
+```bash
+nano /etc/td-agent/td-agent.conf
+```
+```yaml
+...
+## Output plugin: this is to send logs tagged with 'memory_log' to an Elasticsearch instance
+<match memory_log>
+  @type elasticsearch
+  host localhost
+  port 9200
+  include_tag_key true
+  tag_key @log_name
+  logstash_format true
+  flush_interval 10s
+</match>
+...
+```
+
+Reload Fluentd
+```bash
+sudo systemctl reload td-agent.service
+```
