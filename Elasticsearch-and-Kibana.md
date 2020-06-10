@@ -1,3 +1,8 @@
+## Introduction
+Elasticsearch serves as a data catalog to index and store Fluentd logs. Kibana enables the visualization of the stored data in Elasticsearch. This document will guide you in setting up Elasticsearch and Kibana to work with your Fluentd instance(s).
+
+## Assumptions
+You already have a running Fluentd setup.
 
 ## Install Elasticsearch and Kibana
 Download and install GPG key
@@ -30,7 +35,7 @@ sudo systemctl start kibana.service
 
 
 ## Configure Elasticsearch
-Check that Elasticsearch responds to HTTP Get request from localhost
+Check that Elasticsearch responds to HTTP Get request from localhost. The default port is 9200.
 ```bash
 curl localhost:9200
 ```
@@ -98,7 +103,7 @@ Default port for Kibana is 5601. You can access Kibana's web portal via: http://
 
 
 ## Configure Fluentd
-You should add an output plugin configuration to your Fluentd instance(s) to forward logs to Elasticsearch
+You should add an output plugin configuration to your Fluentd instance(s) to forward logs to Elasticsearch. Change the host value according to your setup.
 ```bash
 nano /etc/td-agent/td-agent.conf
 ```
