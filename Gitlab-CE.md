@@ -19,3 +19,14 @@ Install Gitlab CE
 ```bash
 sudo apt install gitlab-ce
 ```
+
+Configure Gitlan
+```bash
+nano /etc/gitlab/gitlab.rb
+```
+
+Restart Gitlab
+```bash
+sudo gitlab-ctl reconfigure
+```
+```
