@@ -51,3 +51,18 @@ You should see something like this
   "tagline" : "You Know, for Search"
 }
 ```
+
+## Configure Elasticsearch
+Edit the `network.host` and 'discovery.seedhost' properties according to your setup
+```yaml
+...
+network.host: 10.0.1.77
+...
+discovery.seed_hosts: ["10.0.1.77"]
+...
+```
+
+Restart Elasticsearch
+```
+sudo systemctl restart elasticsearch
+```
