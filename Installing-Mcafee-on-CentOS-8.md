@@ -1,3 +1,4 @@
+## Installation
 Download the free trial version of [McAfee Endpoint Security for Linux Threat Prevention](https://www.mcafee.com/enterprise/en-us/downloads/trials.html?pid=endpoint-security)  
 
 This guide uses McAfee ENSLTP v10.6.7  
@@ -51,6 +52,7 @@ systemctl restart mfetpd.service
 systemctl status mfetpd.service
 ```
 
+## Features
 On-demand file scan logging
 ```bash
 /opt/McAfee/ens/tp/bin/mfetpcli --oasactivitylog enable
@@ -79,8 +81,7 @@ Update signatures online
 /opt/isec/ens/threatprevention/bin/isecav --runtask --index 3
 ```
 
-
-Allowing non-sudo users to access log files
+Allowing non-sudo users to access log files. `st_admin` is your privileged user group.
 ```bash
 cd /var/McAfee/ens/log
 chgrp -Rv st_admin .
