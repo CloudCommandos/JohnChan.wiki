@@ -34,7 +34,11 @@ If service has errors, check if the VM's kernel is supported.
 ls /var/McAfee/ens/esp/aac/kernel
 uname -r
 ```
-See if the VM's kernel is included in the listed directories. If not included but same major version and different minor versions are supported, check if the files in the nearest two minor version directories are the same. E.g. Your VM kernel is 4.18.0-80.7.1.el8_0.x86_64 but not supported. 4.18.0-80.11.2.el8_0.x86_64 and 4.18.0-80.4.2.el8_0.x86_64 are the two nearest minor versions that are supported. Check inside both folders and compare their files. If they are the same, copy one of them and name the directory as your kernel version. Do the same for /var/McAfee/ens/esp/fileaccess/kernel.
+See if the VM's kernel is included in the listed directories. If not included but same major version and different minor versions are supported, check if the files in the nearest two minor version directories are the same. E.g. Your VM kernel is 4.18.0-80.7.1.el8_0.x86_64 but not supported. 4.18.0-80.11.2.el8_0.x86_64 and 4.18.0-80.4.2.el8_0.x86_64 are the two nearest minor versions that are supported. Check inside both folders and compare their files. 
+```bash
+cmp --silent "file1" "file2" && echo "files are same" || echo "files are different"
+```
+If they are the same, copy one of them and name the directory as your kernel version. Do the same for /var/McAfee/ens/esp/fileaccess/kernel.
 For example:
 ```bash
 cd /var/McAfee/ens/esp/aac/kernel
