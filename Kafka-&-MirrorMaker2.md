@@ -17,7 +17,8 @@ mkdir -p /opt/docker/kafka/data/kafka3_data
 chown 1001:root /opt/docker/kafka/data/*
 ```
 
-Create file `docker-compose.yml` on `kafka_a` and `kafka_b` nodes
+Create file `docker-compose.yml` on `kafka_a` and `kafka_b` nodes.
+Remember to change `10.0.1.41` to `10.0.1.42` for `kafka_b`.
 ```bash
 nano /opt/docker/kafka/docker-compose.yml
 ```
@@ -33,7 +34,7 @@ services:
       - ALLOW_ANONYMOUS_LOGIN=yes
 
   kafka1:
-    image: 'docker.io/bitnami/kafka:2-debian-10'
+    image: 'docker.io/bitnami/kafka:2.5.0'
     ports:
       - '32780:9092'
     environment:
@@ -48,7 +49,7 @@ services:
       - zookeeper
 
   kafka2:
-    image: 'docker.io/bitnami/kafka:2-debian-10'
+    image: 'docker.io/bitnami/kafka:2.5.0'
     ports:
       - '32781:9092'
     environment:
@@ -63,7 +64,7 @@ services:
       - zookeeper
 
   kafka3:
-    image: 'docker.io/bitnami/kafka:2-debian-10'
+    image: 'docker.io/bitnami/kafka:2.5.0'
     ports:
       - '32782:9092'
     environment:
@@ -120,7 +121,7 @@ nano /opt/docker/kafka-mirrormaker2/Dockerfile
 FROM docker.io/bitnami/kafka:2.5.0
 
 # Default MM2 config file path
-ENV MM2_CONFIG_PATH /opt/bitnami/kafka/config
+ENV MM2_CONFIG_PATH /opt/bitnami/kafka/config/mm2.properties
 
 COPY run.sh /run.sh
 
@@ -146,4 +147,13 @@ Build the image
 ```bash
 cd /opt/docker/kafka-mirrormaker2
 docker build -t custom-kafka-mm2 .
+```
+
+Create your MirrorMaker2 config file
+```bash
+cd /opt/docker/kafka-mirrormaker2
+nano mm2.properties
+```
+```yaml
+
 ```
