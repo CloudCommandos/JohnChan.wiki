@@ -41,7 +41,7 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32780
-      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
+      - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
     volumes:
       - './data/kafka1_data:/bitnami'
     depends_on:
@@ -56,7 +56,7 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32781
-      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
+      - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
     volumes:
       - './data/kafka2_data:/bitnami'
     depends_on:
@@ -71,7 +71,7 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32782
-      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
+      - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
     volumes:
       - './data/kafka3_data:/bitnami'
     depends_on:
@@ -105,3 +105,45 @@ You can repeat this test for any combination of ports, then for `kafka_b` as wel
 
 ## Set up Kafka MirrorMaker2
 For this guide we will be setting up active-passive replication from `kafka_a` cluster to `kafka_b`. Consequently, Kafka MirrorMaker2 containers will reside in `kafka_b` (the passive site).
+
+On `kafka_b` node, build a custom Kafka MirrorMaker2 container image.
+Create a new directory
+```bash
+mkdir -p /opt/docker/kafka/kafka-mirrormaker2
+```
+
+Create Dockerfile
+```bash
+nano /opt/docker/kafka/kafka-mirrormaker2/Dockerfile
+```
+```yaml
+FROM docker.io/bitnami/kafka:2.5.0
+
+# Default MM2 config file path
+ENV MM2_CONFIG_PATH /opt/bitnami/kafka/config
+
+COPY run.sh /run.sh
+
+ENTRYPOINT ["/bin/bash", "-c"]
+CMD ["/run.sh"]
+```
+
+Create script `run.sh`
+```bash
+nano /opt/docker/kafka/kafka-mirrormaker2/run.sh
+```
+```yaml
+#!/bin/bash
+/opt/bitnami/kafka/bin/connect-mirror-maker.sh $(echo "${MM2_CONFIG_PATH}")
+```
+Configure script ownership and permission
+```bash
+chown 1001:root /opt/docker/kafka/kafka-mirrormaker2/run.sh
+chmod 770 /opt/docker/kafka/kafka-mirrormaker2/run.sh
+```
+
+Build the image
+```bash
+cd /opt/docker/kafka/kafka-mirrormaker2
+docker build -t custom-kafka-mm2 .
+```
