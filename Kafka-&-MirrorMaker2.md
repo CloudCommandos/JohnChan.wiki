@@ -41,6 +41,8 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32780
+      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
+    volumes:
       - './data/kafka1_data:/bitnami'
     depends_on:
       - zookeeper
@@ -54,6 +56,7 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32781
+      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
     volumes:
       - './data/kafka2_data:/bitnami'
     depends_on:
@@ -68,6 +71,7 @@ services:
       - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32782
+      - KAFKA_HEAP_OPTS="-Xmx1024m -Xms1024m"
     volumes:
       - './data/kafka3_data:/bitnami'
     depends_on:
@@ -99,3 +103,5 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 ```
 You can repeat this test for any combination of ports, then for `kafka_b` as well.
 
+## Set up Kafka MirrorMaker2
+For this guide we will be setting up active-passive replication from `kafka_a` cluster to `kafka_b`. Consequently, Kafka MirrorMaker2 containers will reside in `kafka_b` (the passive site).
