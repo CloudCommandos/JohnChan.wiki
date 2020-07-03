@@ -109,12 +109,12 @@ For this guide we will be setting up active-passive replication from `kafka_a` c
 On `kafka_b` node, build a custom Kafka MirrorMaker2 container image.
 Create a new directory
 ```bash
-mkdir -p /opt/docker/kafka/kafka-mirrormaker2
+mkdir -p /opt/docker/kafka-mirrormaker2
 ```
 
 Create Dockerfile
 ```bash
-nano /opt/docker/kafka/kafka-mirrormaker2/Dockerfile
+nano /opt/docker/kafka-mirrormaker2/Dockerfile
 ```
 ```yaml
 FROM docker.io/bitnami/kafka:2.5.0
@@ -130,7 +130,7 @@ CMD ["/run.sh"]
 
 Create script `run.sh`
 ```bash
-nano /opt/docker/kafka/kafka-mirrormaker2/run.sh
+nano /opt/docker/kafka-mirrormaker2/run.sh
 ```
 ```yaml
 #!/bin/bash
@@ -138,12 +138,12 @@ nano /opt/docker/kafka/kafka-mirrormaker2/run.sh
 ```
 Configure script ownership and permission
 ```bash
-chown 1001:root /opt/docker/kafka/kafka-mirrormaker2/run.sh
-chmod 770 /opt/docker/kafka/kafka-mirrormaker2/run.sh
+chown 1001:root /opt/docker/kafka-mirrormaker2/run.sh
+chmod 770 /opt/docker/kafka-mirrormaker2/run.sh
 ```
 
 Build the image
 ```bash
-cd /opt/docker/kafka/kafka-mirrormaker2
+cd /opt/docker/kafka-mirrormaker2
 docker build -t custom-kafka-mm2 .
 ```
