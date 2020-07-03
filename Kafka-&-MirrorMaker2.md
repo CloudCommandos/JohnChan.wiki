@@ -87,5 +87,5 @@ On `test_consumer` node, start a consumer subscription to `kafka_a`
 ```
 On `test_producer` node, start a producer subscription to `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.bat --broker-list 10.0.1.41:32780 --topic test_a
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_a
 ```
