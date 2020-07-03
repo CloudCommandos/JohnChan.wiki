@@ -1,11 +1,13 @@
 ## Assumptions
 * You have 2 nodes with Docker and Docker-Compose installed on both nodes.
-* You have 1 node to act as the producer and consumer to test Kafka
-* Node1 `kafka_a` will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
-* Node2 `kafka_b` will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
-* Node3 `test_node` will be used to test Kafka.
+* You have 1 node to act as the producer to test Kafka
+* You have 1 node to act as the consumer to test Kafka
+* Node1 `kafka_a` 10.0.1.41 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
+* Node2 `kafka_b` 10.0.1.42 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
+* Node3 `test_producer` 10.0.1.43.
+* Node4 `test_consumer`10.0.1.44.
 
-## Setup
+## Setup Kafka Clusters
 Create directories on `kafka_a` and `kafka_b` nodes
 ```bash
 mkdir -p /opt/docker/kafka
@@ -68,4 +70,22 @@ Start the containers
 ```bash
 cd /opt/docker/kafka
 docker-compose up -d
+```
+
+Download Kafka binaries into `test_node1` and `test_node2`
+```bash
+cd ~
+wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+tar -zxvf kafka_2.13-2.5.0.tgz
+```
+
+## Test the Kafka Containers
+On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are identified.
+On `test_consumer` node, start a consumer subscription to `kafka_a`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_a
+```
+On `test_producer` node, start a producer subscription to `kafka_a`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.bat --broker-list 10.0.1.41:32780 --topic test_a
 ```
