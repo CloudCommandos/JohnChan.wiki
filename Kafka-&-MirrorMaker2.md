@@ -88,12 +88,14 @@ tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
 ## Test the Kafka Containers
-On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are identified.
+On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On `test_consumer` node, start a consumer subscription to `kafka_a`
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_a
 ```
-On `test_producer` node, start a producer subscription to `kafka_a`
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumer should receive the message.
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_a
 ```
+You can repeat this test for any combination of ports, then for `kafka_b` as well.
+
