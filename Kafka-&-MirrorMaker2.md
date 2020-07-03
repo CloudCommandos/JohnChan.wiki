@@ -23,6 +23,9 @@ nano /opt/docker/kafka/docker-compose.yml
 ```
 ```yaml
 version: '2'
+
+services:
+  zookeeper:
     image: 'docker.io/bitnami/zookeeper:3-debian-10'
     ports:
      - '2181:2181'
@@ -32,11 +35,12 @@ version: '2'
   kafka1:
     image: 'docker.io/bitnami/kafka:2-debian-10'
     ports:
-      - '9092'
+      - '32780:9092'
     environment:
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
       - ALLOW_PLAINTEXT_LISTENER=yes
-    volumes:
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32780
       - './data/kafka1_data:/bitnami'
     depends_on:
       - zookeeper
@@ -44,10 +48,12 @@ version: '2'
   kafka2:
     image: 'docker.io/bitnami/kafka:2-debian-10'
     ports:
-      - '9092'
+      - '32781:9092'
     environment:
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
       - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32781
     volumes:
       - './data/kafka2_data:/bitnami'
     depends_on:
@@ -56,10 +62,12 @@ version: '2'
   kafka3:
     image: 'docker.io/bitnami/kafka:2-debian-10'
     ports:
-      - '9092'
+      - '32782:9092'
     environment:
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
       - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32782
     volumes:
       - './data/kafka3_data:/bitnami'
     depends_on:
