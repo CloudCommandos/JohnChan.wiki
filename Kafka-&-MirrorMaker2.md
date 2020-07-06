@@ -128,11 +128,19 @@ You can repeat this test for any combination of ports, then for `kafka_b` as wel
 
 ### Command (Queue)
 On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
-On `test_consumer1` node, start a consumer subscription to `kafka_a`
+On `test_producer` node, create a topic
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_cmd
+```
+On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_cmd
 ```
-On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumer should receive the message.
+On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_cmd
+```
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only one subscribed consumer should receive each message.
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_cmd
 ```
