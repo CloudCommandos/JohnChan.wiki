@@ -1,4 +1,9 @@
+## Introduction
+Kafka is a high throughput event streaming platform. This guide lists down the steps to set up two Kafka clusters to test the message replication of MirrorMaker2. This setup only has one ZooKeeper instance per cluster and is therefore not suitable for production environments.
+
 ## Assumptions
+* The 2 Kafka clusters will perform active-active replication for events (topics)
+* The 2 Kafka clusters will perform active-passive replication for commands (queues)
 * You have 2 nodes with Docker and Docker-Compose installed on both nodes.
 * You have 1 node to act as the producer to test Kafka
 * You have 1 node to act as the consumer to test Kafka
