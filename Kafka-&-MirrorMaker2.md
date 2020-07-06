@@ -259,3 +259,8 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_mm
 ```
+Check the offset information of the original topic and the replicated topic, they should be the same
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test_mm
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test_mm
+```
