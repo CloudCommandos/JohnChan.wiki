@@ -85,6 +85,11 @@ cd /opt/docker/kafka
 docker-compose up -d
 ```
 
+## Test the Kafka Instances
+Install Java dependency
+```bash
+apt install openjdk-8-jre-headless
+```
 Download Kafka binaries into `test_node1` and `test_node2`
 ```bash
 cd ~
@@ -92,7 +97,6 @@ wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
 tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
-## Test the Kafka Containers
 On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On `test_consumer` node, start a consumer subscription to `kafka_a`
 ```bash
