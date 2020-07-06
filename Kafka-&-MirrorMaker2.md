@@ -5,7 +5,8 @@
 * Node1 `kafka_a` 10.0.1.41 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
 * Node2 `kafka_b` 10.0.1.42 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
 * Node3 `test_producer` 10.0.1.43.
-* Node4 `test_consumer`10.0.1.44.
+* Node4 `test_consumer1` 10.0.1.44.
+* Node5 `test_consumer2` 10.0.1.45.
 
 ## Setup Kafka Clusters
 Create directories on `kafka_a` and `kafka_b` nodes
@@ -43,6 +44,7 @@ services:
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32780
       - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
     volumes:
       - './data/kafka1_data:/bitnami'
     depends_on:
@@ -58,6 +60,7 @@ services:
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32781
       - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
     volumes:
       - './data/kafka2_data:/bitnami'
     depends_on:
@@ -73,6 +76,7 @@ services:
       - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092
       - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://10.0.1.41:32782
       - KAFKA_HEAP_OPTS=-Xmx1024m -Xms1024m
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
     volumes:
       - './data/kafka3_data:/bitnami'
     depends_on:
@@ -86,11 +90,11 @@ docker-compose up -d
 ```
 
 ## Test the Kafka Instances
-Install Java dependency
+Install Java dependency on `test_producer`, `test_consumer1`, and `test_consumer2`
 ```bash
 apt install openjdk-8-jre-headless
 ```
-Download Kafka binaries into `test_node1` and `test_node2`
+Download Kafka binaries into `test_producer`, `test_consumer1`, and `test_consumer2`
 ```bash
 cd ~
 wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
@@ -98,7 +102,7 @@ tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
 On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
-On `test_consumer` node, start a consumer subscription to `kafka_a`
+On `test_consumer1` node, start a consumer subscription to `kafka_a`
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_a
 ```
@@ -159,5 +163,64 @@ cd /opt/docker/kafka-mirrormaker2
 nano mm2.properties
 ```
 ```yaml
+# Kafka datacenters, the cluster names will determine the topic prefixes for topics that are replicated
+clusters = source, target
+source.bootstrap.servers = 10.0.1.41:32780, 10.0.1.41:32781, 10.0.1.41:32782
+target.bootstrap.servers = 10.0.1.42:32780, 10.0.1.42:32781, 10.0.1.42:32782
 
+# Source and target cluster configurations
+source.config.storage.replication.factor = 2
+target.config.storage.replication.factor = 2
+source.offset.storage.replication.factor = 2
+target.offset.storage.replication.factor = 2
+source.status.storage.replication.factor = 2
+target.status.storage.replication.factor = 2
+source->target.enabled = true
+target->source.enabled = false
+
+# Mirror maker configurations
+offset-syncs.topic.replication.factor = 2
+heartbeats.topic.replication.factor = 2
+checkpoints.topic.replication.factor = 2
+topics = .*
+groups = .*
+tasks.max = 1
+replication.factor = 2
+refresh.topics.enabled = true
+sync.topic.configs.enabled = true
+refresh.topics.interval.seconds = 30
+topics.blacklist = .*[\-\.]internal, .*\.replica, __consumer_offsets
+groups.blacklist = console-consumer-.*, connect-.*, __.*
+
+# Enable heartbeats and checkpoints
+source->target.emit.heartbeats.enabled = true
+source->target.emit.checkpoints.enabled = true
+```
+
+Start the container
+```bash
+cd /opt/docker/kafka-mirrormaker2
+docker-compose up -d
+```
+
+## Test Kafka MirrorMaker2 Active-Passive Setup
+Install Java dependency on `test_producer`, `test_consumer1`, and `test_consumer2` if you have not done so
+```bash
+apt install openjdk-8-jre-headless
+```
+Download Kafka binaries into `test_producer`, `test_consumer1`, and `test_consumer2` if you have not done so
+```bash
+cd ~
+wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+tar -zxvf kafka_2.13-2.5.0.tgz
+```
+
+On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
+On `test_consumer` node, start a consumer subscription to `kafka_b`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32780 --topic source.test_mm
+```
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumer should receive the message on the replicated topic.
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_mm
 ```
