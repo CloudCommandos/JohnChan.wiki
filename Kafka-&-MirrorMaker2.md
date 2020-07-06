@@ -132,13 +132,13 @@ On `test_producer` node, create a topic
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_cmd
 ```
-On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780
+On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780 with group id `consumer_grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_cmd
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_cmd --group consumer_grp1
 ```
-On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781
+On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781 with group id `consumer_grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_cmd
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_cmd --group consumer_grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only one subscribed consumer should receive each message.
 ```bash
