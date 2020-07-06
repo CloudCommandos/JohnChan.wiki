@@ -101,16 +101,42 @@ wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
 tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
+### Event (Topic)
 On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On `test_consumer1` node, start a consumer subscription to `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_a
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumer should receive the message.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_a
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_event
 ```
 You can repeat this test for any combination of ports, then for `kafka_b` as well.
+
+### Command (Queue)
+On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
+On `test_consumer1` node, start a consumer subscription to `kafka_a`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_cmd
+```
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumer should receive the message.
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_cmd
+```
+You can repeat this test for any combination of ports, then for `kafka_b` as well.
+
+### Other helpful commands
+Get Offset Information
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test_event
+```
+Get Topic Information
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --describe --zookeeper 10.0.1.41:2181 --topic test_event
+```
+
+
+---
 
 ## Set up Kafka MirrorMaker2
 For this guide we will be setting up active-passive replication from `kafka_a` cluster to `kafka_b`. Consequently, Kafka MirrorMaker2 containers will reside in `kafka_b` (the passive site).
