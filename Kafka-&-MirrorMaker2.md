@@ -4,9 +4,9 @@ Kafka is a high throughput event streaming platform. This guide lists down the s
 ## Assumptions
 * The 2 Kafka clusters will perform active-active replication for events (topics)
 * The 2 Kafka clusters will perform active-passive replication for commands (queues)
-* You have 2 nodes with Docker and Docker-Compose installed on both nodes.
-* You have 1 node to act as the producer to test Kafka
-* You have 1 node to act as the consumer to test Kafka
+* You have 2 Ubuntu nodes with Docker and Docker-Compose installed on both nodes.
+* You have 1 Ubuntu node to act as the producer to test Kafka
+* You have 2 Ubuntu nodes to act as the consumer to test Kafka
 * Node1 `kafka_a` 10.0.1.41 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
 * Node2 `kafka_b` 10.0.1.42 will host one Kafka cluster of 1 ZooKeeper and 3 Kafka instances.
 * Node3 `test_producer` 10.0.1.43.
