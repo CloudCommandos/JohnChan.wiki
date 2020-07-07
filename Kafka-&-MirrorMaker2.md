@@ -314,19 +314,19 @@ On `test_consumer2` node, start a consumer subscription to `kafka_b` with group 
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-cmd --group consumer-grp1
 ```
-On `test_producer` node, start a producer connection to `kafka_a` and test with any message. **Both consumers receives the message on the replicated topic, therefore this test fails**.
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. **Both consumers receive the message, therefore this command (queue) message fails)** (not a queue anymore because it's consumed more than once).
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-cmd
 ```
-* Clusters are only aware of their own consumer groups. For an active-passive command (queue), need consumer to have logic to switch over to fail-over cluster when the active cluster fails.
-* Also take note that the timestamps reported for both the original topic and the replicated topics are the same. This means that we can make use of the following command to get the last offset that comes before a specific timestamp
+* Clusters are only aware of their own consumer groups. For an active-passive command (queue), our consumer needs to have a custom logic/controller to switch over to the passive cluster when the active cluster fails.
+* Also take note that the timestamps reported for both the original topic and the replicated topics are the same. This means that we can make use of the following command to get the last offset that comes before a specific timestamp (unit in milliseconds).
    ```bash
    ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd --time 1594097084243
    ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd --time 1594097084243
    ```
-   We can reset the offset of a topic for a specific consumer group based on our last known timestamp. The timestamp string needs to be in this format 'YYYY-MM-DDTHH:mm:SS.sss'. The obtained offset has a timestamp that is exclusive of your specified timestamp. You will need to unsubscribe all active consumers of this group for this topic before you can proceed.
+   We can reset the offset of a topic for a specific consumer group based on our last known timestamp. The timestamp string needs to be in this format 'YYYY-MM-DDTHH:mm:SS.sss'. The obtained offset has a timestamp that is exclusive of your specified timestamp. You will need to unsubscribe all active consumers of this group for this topic before you can proceed. Note that the unit of the input to the `date` function is in seconds.
    ```bash
-   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic source.test-mm-cmd --group source.consumer-grp1 --execute --to-datetime $(date -d @1594097084.244 +'%Y-%m-%dT%H:%M:%S.%3N')
+   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic source.test-mm-cmd --group source.consumer-grp1 --execute --to-datetime $(date -d @1594097084.243 +'%Y-%m-%dT%H:%M:%S.%3N')
    ```
    Get a consumer to subscribe to this topic with the same group and it will receive all messages that came in at/after your specified timestamp. 
    ```bash
