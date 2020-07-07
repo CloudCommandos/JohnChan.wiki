@@ -324,13 +324,9 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
    ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd --time 1594097084243
    ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd --time 1594097084243
    ```
-   Get the timestamp string in this format 'YYYY-MM-DDTHH:mm:SS.sss'
+   We can reset the offset of a topic based on our last known timestamp. The timestamp string needs to be in this format 'YYYY-MM-DDTHH:mm:SS.sss'. The obtained offset has a timestamp that is exclusive of your specified timestamp.
    ```bash
-   date -d @1594097084.243 +'%Y-%m-%dT%H:%M:%S.%3N'
-   ```
-   Then you can reset the offset of a topic
-   ```bash
-   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic source.test-mm-cmd --group source.consumer-grp1 --execute --to-datetime 2020-07-07T04:44:44.243
+   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic source.test-mm-cmd --group source.consumer-grp1 --execute --to-datetime $(date -d @1594097084.244 +'%Y-%m-%dT%H:%M:%S.%3N')
    ```
 
 
