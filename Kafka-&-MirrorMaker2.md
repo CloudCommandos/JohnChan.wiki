@@ -110,19 +110,19 @@ tar -zxvf kafka_2.13-2.5.0.tgz
 On `kafka_a`, run `docker ps` and get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On any Kafka binary node, create a topic on `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test-event
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test-event
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test-event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumers should receive the message.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-event
 ```
 You can repeat this test for any combination of ports, then for `kafka_b` as well.
 
@@ -130,26 +130,26 @@ You can repeat this test for any combination of ports, then for `kafka_b` as wel
 Run `docker ps` to get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On any Kafka binary node, create a topic on `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_cmd
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test-cmd
 ```
-On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780 with group id `consumer_grp1`
+On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780 with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test_cmd --group consumer_grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32780 --topic test-cmd --group consumer-grp1
 ```
-On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781 with group id `consumer_grp1`
+On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781 with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_cmd --group consumer_grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test-cmd --group consumer-grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only one subscribed consumer should receive each message.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_cmd
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-cmd
 ```
 You can repeat this test for any combination of ports, then for `kafka_b` as well.
 
 ### Other helpful commands
 Get Offset Information
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-event
 ```
 Get Topic Information
 ```bash
@@ -266,19 +266,19 @@ tar -zxvf kafka_2.13-2.5.0.tgz
 Run `docker ps` to get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On any Kafka binary node, create a topic on `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test-mm-event
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test-mm-event
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_b`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32781 --topic source.test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumers should receive the message on the replicated topic.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-event
 ```
 
 
@@ -286,28 +286,28 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 Run `docker ps` to get the exposed ports that are mapped to the Kafka containers. For this example, ports 32780, 32781, and 32782 are used.
 On any Kafka binary node, create a topic on `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test_mm_cmd
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic test-mm-cmd
 ```
-On `test_consumer1` node, start a consumer subscription to `kafka_a` with group id `consumer_grp1`
+On `test_consumer1` node, start a consumer subscription to `kafka_a` with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test_mm_cmd --group consumer_grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.41:32781 --topic test-mm-cmd --group consumer-grp1
 ```
-On `test_consumer2` node, start a consumer subscription to `kafka_b` with group id `consumer_grp1`
+On `test_consumer2` node, start a consumer subscription to `kafka_b` with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32781 --topic source.test_mm_cmd --group consumer_grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-cmd --group consumer-grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only consumer `test_consumer1` should receive the message on the replicated topic.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-event
 ```
 
 
 ### Offset Replication
 On any Kafka binary node, check the offset information of the original topic and the replicated topic, they should be the same
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test_mm_event
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test_mm_event
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-event
 
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test_mm_cmd
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test_mm_cmd
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd
 ```
