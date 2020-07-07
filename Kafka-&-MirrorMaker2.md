@@ -314,7 +314,7 @@ On `test_consumer2` node, start a consumer subscription to `kafka_b` with group 
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-cmd --group consumer-grp1
 ```
-On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only consumer `test_consumer1` should receive the message on the replicated topic.
+On `test_producer` node, start a producer connection to `kafka_a` and test with any message. **Both consumers receives the message on the replicated topic, therefore this test fails**.
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-cmd
 ```
