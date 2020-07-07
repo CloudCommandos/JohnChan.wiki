@@ -170,6 +170,10 @@ Get Topic Offset Information for Cluster
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-event
 ```
+List All Topics of a Cluster
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --list --zookeeper 10.0.1.41:2181
+```
 Get Topic Information for Cluster
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-topics.sh --describe --zookeeper 10.0.1.41:2181 --topic test_event
