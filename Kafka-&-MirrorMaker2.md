@@ -318,7 +318,11 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-cmd
 ```
-Clusters are only aware of their own consumer groups. For an active-passive command (queue), need consumer to have logic to switch over to fail-over cluster when the active cluster fails.
+* Clusters are only aware of their own consumer groups. For an active-passive command (queue), need consumer to have logic to switch over to fail-over cluster when the active cluster fails.
+* Also take note that the timestamps reported for both the original topic and the replicated topics are the same. This means that we can make use of the following command to get the last offset that comes before a specific timestamp
+   ```
+   ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd --time 1594097084243
+   ```
 
 
 ### Offset Replication
