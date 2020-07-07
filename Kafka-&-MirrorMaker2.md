@@ -2,8 +2,8 @@
 Kafka is a high throughput event streaming platform. This guide lists down the steps to set up two Kafka clusters to test the message replication of MirrorMaker2. This setup only has one ZooKeeper instance per cluster and is therefore not suitable for production environments.
 
 ## Assumptions
-* The 2 Kafka clusters will perform active-active replication for events (topics)
-* The 2 Kafka clusters will perform active-passive replication for commands (queues)
+* The 2 Kafka clusters needs to perform active-active replication for events (topics)
+* The 2 Kafka clusters needs to perform active-passive replication for commands (queues)
 * You have 2 Ubuntu nodes with Docker and Docker-Compose installed on both nodes.
 * You have 1 Ubuntu node to act as the producer to test Kafka
 * You have 2 Ubuntu nodes to act as the consumer to test Kafka
@@ -12,6 +12,7 @@ Kafka is a high throughput event streaming platform. This guide lists down the s
 * Node3 `test_producer` 10.0.1.43.
 * Node4 `test_consumer1` 10.0.1.44.
 * Node5 `test_consumer2` 10.0.1.45.
+* All test cases in this guide involves producers sending message to `kafka_a`. The cases for sending messages to `kafka_b` are assumed to have similar results.
 
 ## Setup Kafka Clusters
 Create directories on `kafka_a` and `kafka_b` nodes
@@ -229,19 +230,19 @@ nano mm2.properties
 ```
 ```yaml
 # Kafka datacenters, the cluster names will determine the topic prefixes for topics that are replicated
-clusters = source, target
-source.bootstrap.servers = 10.0.1.41:32780, 10.0.1.41:32781, 10.0.1.41:32782
-target.bootstrap.servers = 10.0.1.42:32780, 10.0.1.42:32781, 10.0.1.42:32782
+clusters = c1, c2
+c1.bootstrap.servers = 10.0.1.41:32780, 10.0.1.41:32781, 10.0.1.41:32782
+c2.bootstrap.servers = 10.0.1.42:32780, 10.0.1.42:32781, 10.0.1.42:32782
 
-# Source and target cluster configurations
-source.config.storage.replication.factor = 2
-target.config.storage.replication.factor = 2
-source.offset.storage.replication.factor = 2
-target.offset.storage.replication.factor = 2
-source.status.storage.replication.factor = 2
-target.status.storage.replication.factor = 2
-source->target.enabled = true
-target->source.enabled = false
+# Cluster configurations
+c1.config.storage.replication.factor = 2
+c2.config.storage.replication.factor = 2
+c1.offset.storage.replication.factor = 2
+c2.offset.storage.replication.factor = 2
+c1.status.storage.replication.factor = 2
+c2.status.storage.replication.factor = 2
+c1->target.enabled = true
+c2->source.enabled = true
 
 # Mirror maker configurations
 offset-syncs.topic.replication.factor = 2
@@ -258,8 +259,8 @@ topics.blacklist = .*[\-\.]internal, .*\.replica, __consumer_offsets
 groups.blacklist = console-consumer-.*, connect-.*, __.*
 
 # Enable heartbeats and checkpoints
-source->target.emit.heartbeats.enabled = true
-source->target.emit.checkpoints.enabled = true
+c1->c2.emit.heartbeats.enabled = true
+c1->c2.emit.checkpoints.enabled = true
 ```
 
 Start the container
@@ -292,7 +293,7 @@ On `test_consumer1` node, start a consumer subscription to `kafka_a`
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_b`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumers should receive the message on the replicated topic.
 ```bash
@@ -312,7 +313,7 @@ On `test_consumer1` node, start a consumer subscription to `kafka_a` with group 
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_b` with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-cmd --group consumer-grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-cmd --group consumer-grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. **Both consumers receive the message, therefore this command (queue) message fails)** (not a queue anymore because it's consumed more than once).
 ```bash
@@ -322,15 +323,15 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 * Also take note that the timestamps reported for both the original topic and the replicated topics are the same. This means that we can make use of the following command to get the last offset that comes before a specific timestamp (unit in milliseconds).
    ```bash
    ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd --time 1594097084243
-   ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd --time 1594097084243
+   ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic c1.test-mm-cmd --time 1594097084243
    ```
    We can reset the offset of a topic for a specific consumer group based on our last known timestamp. The timestamp string needs to be in this format 'YYYY-MM-DDTHH:mm:SS.sss'. The obtained offset has a timestamp that is exclusive of your specified timestamp. You will need to unsubscribe all active consumers of this group for this topic before you can proceed. Note that the unit of the input to the `date` function is in seconds.
    ```bash
-   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic source.test-mm-cmd --group source.consumer-grp1 --execute --to-datetime $(date -d @1594097084.243 +'%Y-%m-%dT%H:%M:%S.%3N')
+   ~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.42:32781 --reset-offsets --topic c1.test-mm-cmd --group consumer-grp1 --execute --to-datetime $(date -d @1594097084.243 +'%Y-%m-%dT%H:%M:%S.%3N')
    ```
    Get a consumer to subscribe to this topic with the same group and it will receive all messages that came in at/after your specified timestamp. 
    ```bash
-   ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic source.test-mm-cmd --group source.consumer-grp1
+   ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-cmd --group consumer-grp1
    ```
    You can test that other consumer groups are not affected.
 
@@ -339,9 +340,9 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 On any Kafka binary node, check the offset information of the original topic and the replicated topic, they should be the same
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-event
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic c1.test-mm-event
 
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd
-~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd
+~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic c1.test-mm-cmd
 ```
 Take note that Kafka does not guarantee replicated offsets to be in sync.
