@@ -298,7 +298,7 @@ On `test_consumer2` node, start a consumer subscription to `kafka_b` with group 
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only consumer `test_consumer1` should receive the message on the replicated topic.
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic test-mm-cmd
 ```
 
 
