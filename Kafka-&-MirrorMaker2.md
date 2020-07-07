@@ -311,3 +311,4 @@ On any Kafka binary node, check the offset information of the original topic and
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-mm-cmd
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.42:32780 --topic source.test-mm-cmd
 ```
+Take note that Kafka does not guarantee replicated offsets to be in sync.
