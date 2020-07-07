@@ -166,13 +166,17 @@ On `test_producer` node, start a producer connection to `kafka_a` and test with 
 You can repeat this test for any combination of ports, then for `kafka_b` as well.
 
 ### Other helpful commands
-Get Offset Information
+Get Topic Offset Information for Cluster
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-run-class.sh kafka.tools.GetOffsetShell --broker-list 10.0.1.41:32780 --topic test-event
 ```
-Get Topic Information
+Get Topic Information for Cluster
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-topics.sh --describe --zookeeper 10.0.1.41:2181 --topic test_event
+```
+Get Group Offset Information for Cluster
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-consumer-groups.sh --bootstrap-server 10.0.1.41:32780 --describe --group consumer-grp1
 ```
 
 ---
