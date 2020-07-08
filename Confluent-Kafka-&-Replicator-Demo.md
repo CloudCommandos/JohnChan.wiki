@@ -38,4 +38,8 @@ You may need to install `jq`
 apt install jq
 ```
 
-
+Start the cluster setup
+```bash
+cd multi-datacenter
+./start.sh
+```
