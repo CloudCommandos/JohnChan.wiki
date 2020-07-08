@@ -15,7 +15,7 @@ Kafka is a high throughput event streaming platform. This guide lists down the s
 * All test cases in this guide involves producers sending message to `kafka_a`. The cases for sending messages to `kafka_b` are assumed to have similar results.
 
 ## Install Docker and Docker-Compose
-Install Docker
+Install Docker on `kafka_a` and `kafka_b` nodes
 ```bash
 sudo apt-get update
 sudo apt-get install \
@@ -34,7 +34,7 @@ sudo apt-get install docker-ce docker-ce-cli containerd.io
 sudo docker run hello-world
 ```
 
-Install Docker-Compose
+Install Docker-Compose on `kafka_a` and `kafka_b` nodes
 ```bash
 sudo curl -L "https://github.com/docker/compose/releases/download/1.26.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
 sudo chmod +x /usr/local/bin/docker-compose
