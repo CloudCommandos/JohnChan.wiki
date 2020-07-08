@@ -133,11 +133,11 @@ On any Kafka binary node, create a topic on `kafka_a`
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32780 --topic test-event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32780 --topic test-event
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32781 --topic test-event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic test-event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumers should receive the message.
 ```bash
@@ -153,11 +153,11 @@ On any Kafka binary node, create a topic on `kafka_a`
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a` at port 32780 with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32780 --topic test-cmd --group consumer-grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32780 --topic test-cmd --group consumer-grp1
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_a` at port 32781 with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32781 --topic test-cmd --group consumer-grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic test-cmd --group consumer-grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. Only one subscribed consumer should receive each message.
 ```bash
@@ -297,11 +297,11 @@ On any Kafka binary node, create a topic on `kafka_a`
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32781 --topic test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic test-mm-event
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_b`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-event
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-event
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. The subscribed consumers should receive the message on the replicated topic.
 ```bash
@@ -317,11 +317,11 @@ On any Kafka binary node, create a topic on `kafka_a`
 ```
 On `test_consumer1` node, start a consumer subscription to `kafka_a` with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.41:32781 --topic test-mm-cmd --group consumer-grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic test-mm-cmd --group consumer-grp1
 ```
 On `test_consumer2` node, start a consumer subscription to `kafka_b` with group id `consumer-grp1`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.stamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-cmd --group consumer-grp1
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic c1.test-mm-cmd --group consumer-grp1
 ```
 On `test_producer` node, start a producer connection to `kafka_a` and test with any message. **Both consumers receive the message, therefore this command (queue) message fails)** (not a queue anymore because it's consumed more than once).
 ```bash
