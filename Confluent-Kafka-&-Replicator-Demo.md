@@ -88,7 +88,7 @@ From another SSH session, subscribe to the second broker with group id `consumer
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9092 --topic topic2.replica --group consumer-grp1
 ```
-From another SSH session, start a producer connection and send test messages.
+From another SSH session, start a producer connection and send test messages.**Both consumers receive the message, therefore this command (queue) message fails)** (not a queue anymore because it's consumed more than once).
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.43:9091 --topic topic2
 ```
