@@ -1,3 +1,7 @@
+## Assumptions
+* You have an Ubuntu node with at least 10GB RAM and 3 vCPUs
+* Your node is assigned with IP 10.0.1.43
+
 ## Install Docker and Docker-Compose
 Install Docker
 ```bash
@@ -55,9 +59,13 @@ wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
 tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
-### Event (Topic)
-
 For this demo, topics are already created.
+Stop the data generator for topic2 first so that we can test with our own data
+```bash
+docker stop datagen-dc1-topic2
+```
+
+### Cross-Cluster Event (Topic)
 Subscribe to the first broker
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9091 --topic topic2
@@ -65,4 +73,22 @@ Subscribe to the first broker
 From another SSH session, subscribe to the second broker
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9092 --topic topic2.replica
+```
+From another SSH session, start a producer connection and send test messages. Both the consumers should receive all messages.
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.43:9091 --topic topic2
+```
+
+### Cross-Cluster Command (Queue)
+Subscribe to the first broker with group id `consumer-grp1`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9091 --topic topic2 --group consumer-grp1
+```
+From another SSH session, subscribe to the second broker with group id `consumer-grp1`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9092 --topic topic2.replica --group consumer-grp1
+```
+From another SSH session, start a producer connection and send test messages.
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.43:9091 --topic topic2
 ```
