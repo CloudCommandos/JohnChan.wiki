@@ -43,3 +43,26 @@ Start the cluster setup
 cd multi-datacenter
 ./start.sh
 ```
+## Test Confluent Kafka
+Install Java dependency on `test_producer`, `test_consumer1`, and `test_consumer2`
+```bash
+apt install openjdk-8-jre-headless
+```
+Download Kafka binaries into `test_producer`, `test_consumer1`, and `test_consumer2`
+```bash
+cd ~
+wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+tar -zxvf kafka_2.13-2.5.0.tgz
+```
+
+### Event (Topic)
+
+For this demo, topics are already created.
+Subscribe to the first broker
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9091 --topic topic2
+```
+From another SSH session, subscribe to the second broker
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.43:9092 --topic topic2.replica
+```
