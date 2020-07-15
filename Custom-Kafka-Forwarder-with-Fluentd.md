@@ -1,6 +1,16 @@
 ## Introduction
+Confluent Replicator and Kafka MirrorMaker2 are available tools that can replicate data across Kafka clusters. However, currently active-active Kafka clusters do not support the sharing of consumer groups. Even with the same consumer group id, messages will be consumed by the consumers on each Kafka cluster. 
+
+One solution is to form a single Kafka cluster. For multi-datacentre setups, this will involve a Kafka cluster that spans across multiple sites. If latency is an issue, another solution is to have a custom built kafka forwarder (Let's call it "Custom Forwarder"). Each Kafka cluster should have one Custom Forwarder. Each Custom Forwarder is expected to subscribe their Kafka cluster's brokers as a consumer, belonging to the consumer group in charge of consuming command messages (Queue). The Custom Forwarders are also supposed to publish their received messages to other Kafka cluster(s). Each Custom Forwarder should only forward the message to one of the Kafka clusters. Depending on the number of clusters, Custom Forwarders may have secondary forward target in case the primary target is not available. All primary forward targets should ideally form a closed loop, as messages need to be passed around the clusters until they expire or are consumed by a non-Custom-Forwarder consumer.
+
+Depending on the number of non-Custom-Forwarder consumer, there will be a portion of messages that are consumed by a cluster's Custom Forwarder even when there are non-Custom-Forwarders present. To further improve the effectiveness of this solution, you can write your own custom partition.assignment.strategy for your Kafka brokers. The partition assignment strategy should only assign partitions to a Custom Forwarder when there are no non-Custom-Forwarders present in the cluster. This ensures that under normal operation all command messages (Queue) are consumed by the first Kafka cluster that they arrive at. This part of the solution is not covered in this guide.
 
 ## Assumptions
+* You have 2 active Kafka clusters
+* Node1 Ubuntu 18.04, 10.0.1.41
+* Node2 Ubuntu 18.04, 10.0.1.42
+* Both nodes already have Docker and Docker-Compose installed
+* Each node already has a Kafka cluster running with MirrorMaker2
 
 ## Build your custom fluentd-kafka container image
 Create your working directory
@@ -106,7 +116,7 @@ Create a default `fluent.conf` for the container image
 </match>
 ```
 
-Create your `myfluent.conf` that is to replace the default `fluent.conf` on container start-up
+Create your `myfluent.conf` that is to replace the default `fluent.conf` on container start-up to serve as a Custom Forwarder
 ```yaml
 <source>
   @type kafka_group
@@ -115,7 +125,7 @@ Create your `myfluent.conf` that is to replace the default `fluent.conf` on cont
   consumer_group cmd-consumer
   topics cmd
   format text
-  add_prefix kafka
+  add_prefix kafkacmd
   retry_emit_limit 10
   time_source kafka
   start_from_beginning false
@@ -130,7 +140,7 @@ Create your `myfluent.conf` that is to replace the default `fluent.conf` on cont
   #start_from_beginning    (bool)    :default => true
 </source>
 
-<match kafka.**>
+<match kafkacmd.**>
   @type kafka2
 
   # list of seed brokers
@@ -168,3 +178,4 @@ Start the container
 ```bash
 docker run --rm -d -v $PWD/myfluent.conf:/fluentd/etc/fluent.conf fluentd-kafka:v1
 ```
+
