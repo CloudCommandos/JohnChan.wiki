@@ -1,3 +1,5 @@
+# DO NOT FOLLOW THIS GUIDE, SOLUTION FAILED BECAUSE fluent-plugin-kafka may not be compatible with other Kafka variants
+
 ## Introduction
 Confluent Replicator and Kafka MirrorMaker2 are available tools that can replicate data across Kafka clusters. However, currently active-active Kafka clusters do not support the sharing of consumer groups. Even with the same consumer group id, messages will be consumed by the consumers on each Kafka cluster. 
 
@@ -251,28 +253,28 @@ apt install openjdk-8-jre-headless
 Download Kafka binaries into `Test-Node` if you have not done so
 ```bash
 cd ~
-wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
-tar -zxvf kafka_2.13-2.5.0.tgz
+wget https://archive.apache.org/dist/kafka/0.9.0.1/kafka_2.11-0.9.0.1.tgz
+tar -zxvf kafka_2.11-0.9.0.1.tgz
 ```
 Create all necessary topics
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic cmd
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic fwd.c2.cmd
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic cmd
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic fwd.c1.cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic fwd.c2.cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic fwd.c1.cmd
 ```
 
 Open multiple SSH terminals for the following
 Subscribe to topic `cmd` of cluster1 with group id `cmd-consumer`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic cmd --group cmd-consumer
+~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --zookeeper 10.0.1.41:2181 --topic cmd --property group.id=cmd-consumer
 ```
 In another session, subscribe to topic `cmd` of cluster2 with group id `cmd-consumer`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic cmd --group cmd-consumer
+~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --zookeeper 10.0.1.41:2181 --topic cmd --property group.id=cmd-consumer
 ```
 In another session, publish to topic `cmd` of either cluster 
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic cmd
 ```
-You should observe that the published messages are only consumed once by either consumer. This shows that our Custom Forwarder is working!
+You should observe that the published messages are only consumed once by either consumer.
