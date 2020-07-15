@@ -7,13 +7,14 @@ Depending on the number of non-Custom-Forwarder consumer, there will be a portio
 
 ## Assumptions
 * You have 2 active Kafka clusters
-* Node1 Ubuntu 18.04, 10.0.1.41
-* Node2 Ubuntu 18.04, 10.0.1.42
-* Both nodes already have Docker and Docker-Compose installed
+* `Node1` Ubuntu 18.04, 10.0.1.41
+* `Node2` Ubuntu 18.04, 10.0.1.42
+* Both nodes already have Docker installed
 * Each node already has a Kafka cluster running with MirrorMaker2
+* (Optional) `Test-Node` Ubuntu 18.04, 10.0.1.43
 
-## Build your custom fluentd-kafka container image
-Create your working directory
+## Build your custom fluentd-kafka container image on `Node1`
+Create your work directory
 ```bash
 mkdir -p /opt/docker/fluentd-kafka
 cd /opt/docker/fluentd-kafka
@@ -116,28 +117,19 @@ Create a default `fluent.conf` for the container image
 </match>
 ```
 
-Create your `myfluent.conf` that is to replace the default `fluent.conf` on container start-up to serve as a Custom Forwarder
+Create your `myfluent.conf` that is to replace the default `fluent.conf` on container start-up to serve as a Custom Forwarder on `Node1`
 ```yaml
 <source>
   @type kafka_group
 
   brokers 10.0.1.41:32780,10.0.1.41:32781,10.0.1.41:32782
   consumer_group cmd-consumer
-  topics cmd
+  topics cmd,fwd.c2.cmd
   format text
   add_prefix kafkacmd
   retry_emit_limit 10
   time_source kafka
   start_from_beginning false
-
-  # ruby-kafka consumer options
-  #max_bytes               (integer) :default => 1048576
-  #max_wait_time           (integer) :default => nil (Use default of ruby-kafka)
-  #min_bytes               (integer) :default => nil (Use default of ruby-kafka)
-  #offset_commit_interval  (integer) :default => nil (Use default of ruby-kafka)
-  #offset_commit_threshold (integer) :default => nil (Use default of ruby-kafka)
-  #fetcher_max_queue_size  (integer) :default => nil (Use default of ruby-kafka)
-  #start_from_beginning    (bool)    :default => true
 </source>
 
 <match kafkacmd.**>
@@ -179,3 +171,108 @@ Start the container
 docker run --rm -d -v $PWD/myfluent.conf:/fluentd/etc/fluent.conf fluentd-kafka:v1
 ```
 
+## Start your custom container on `Node2`
+Save your container image on `Node1` first, then pass it to `Node2`
+```bash
+docker save -o fluentd-kafka.tar fluentd-kafka:v1
+rsync --progress fluentd-kafka.tar 10.0.1.42:
+```
+On `Node2`, load the container image
+```bash
+docker load -i fluentd-kafka.tar
+```
+Create your work directory
+```bash
+mkdir -p /opt/docker/fluentd-kafka
+cd /opt/docker/fluentd-kafka
+```
+
+Create your `myfluent2.conf` that is to replace the default `fluent.conf` on container start-up to serve as a Custom Forwarder on `Node2`
+```yaml
+<source>
+  @type kafka_group
+
+  brokers 10.0.1.42:32780,10.0.1.42:32781,10.0.1.42:32782
+  consumer_group cmd-consumer
+  topics cmd,fwd.c1.cmd
+  format text
+  add_prefix kafkacmd
+  retry_emit_limit 10
+  time_source kafka
+  start_from_beginning false
+</source>
+
+<match kafkacmd.**>
+  @type kafka2
+
+  # list of seed brokers
+  brokers 10.0.1.41:32780,10.0.1.41:32781,10.0.1.41:32782
+  use_event_time true
+
+  # buffer settings
+  <buffer topic>
+    @type file
+    path /fluentd/log/td
+    flush_interval 1s
+  </buffer>
+
+  # data type settings
+  <format>
+    @type single_value
+  </format>
+
+  # topic settings
+  topic_key topic
+  default_topic fwd.c2.cmd
+
+  # producer settings
+  required_acks 1
+  compression_codec gzip
+</match>
+```
+
+Start the container
+```bash
+docker run --rm -d -v $PWD/myfluent2.conf:/fluentd/etc/fluent.conf fluentd-kafka:v1
+```
+
+## Test the Setup
+Make sure that your MirrorMaker2 has blacklisted the topics `cmd`, `fwd.c2.cmd`, and `fwd.c1.cmd`
+```yaml
+...
+topics.blacklist = .*[\-\.]internal, .*\.replica, __consumer_offsets, cmd, fwd.*
+...
+```
+
+Install Java dependency on `Test-Node` if you have not done so
+```bash
+apt install openjdk-8-jre-headless
+```
+Download Kafka binaries into `Test-Node` if you have not done so
+```bash
+cd ~
+wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+tar -zxvf kafka_2.13-2.5.0.tgz
+```
+Create all necessary topics
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic cmd
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.41:2181 --replication-factor 2 --partitions 3 --topic fwd.c2.cmd
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic cmd
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 10.0.1.42:2181 --replication-factor 2 --partitions 3 --topic fwd.c1.cmd
+```
+
+Open multiple SSH terminals for the following
+Subscribe to topic `cmd` of cluster1 with group id `cmd-consumer`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic cmd --group cmd-consumer
+```
+In another session, subscribe to topic `cmd` of cluster2 with group id `cmd-consumer`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic cmd --group cmd-consumer
+```
+In another session, publish to topic `cmd` of either cluster 
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic cmd
+```
+You should observe that the published messages are only consumed once by either consumer. This shows that our Custom Forwarder is working!
