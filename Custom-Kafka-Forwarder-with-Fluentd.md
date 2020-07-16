@@ -251,8 +251,8 @@ apt install openjdk-8-jre-headless
 Download Kafka binaries into `Test-Node` if you have not done so
 ```bash
 cd ~
-wget https://archive.apache.org/dist/kafka/0.9.0.1/kafka_2.11-0.9.0.1.tgz
-tar -zxvf kafka_2.11-0.9.0.1.tgz
+wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 Create all necessary topics
 ```bash
@@ -263,13 +263,13 @@ Create all necessary topics
 ```
 
 Open multiple SSH terminals for the following
-Subscribe to topic `cmd` of cluster1 with group id `cmd-consumer`
+Subscribe to topics `cmd` and `fwd.c2.cmd` of cluster1 with group id `cmd-consumer`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --topic cmd,fwd.c2.cmd --group cmd-consumer --consumer-property partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --whitelist 'cmd|fwd.c2.cmd' --group cmd-consumer --consumer-property partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
 ```
-In another session, subscribe to topic `cmd` of cluster2 with group id `cmd-consumer`
+In another session, subscribe to topic `cmd` and `fwd.c1.cmd` of cluster2 with group id `cmd-consumer`
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --topic cmd,fwd.c1.cmd --group cmd-consumer --consumer-property partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --whitelist 'cmd|fwd.c1.cmd' --group cmd-consumer --consumer-property partition.assignment.strategy=org.apache.kafka.clients.consumer.RoundRobinAssignor
 ```
 In another session, publish to topic `cmd` of either cluster 
 ```bash
