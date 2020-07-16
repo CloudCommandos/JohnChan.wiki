@@ -267,14 +267,14 @@ Create all necessary topics
 Open multiple SSH terminals for the following
 Subscribe to topic `cmd` of cluster1 with group id `cmd-consumer`
 ```bash
-~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --zookeeper 10.0.1.41:2181 --topic cmd --property group.id=cmd-consumer
+~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.41:32781 --zookeeper 10.0.1.41:2181 --topic cmd --consumer.config kafka-consumer.cfg
 ```
 In another session, subscribe to topic `cmd` of cluster2 with group id `cmd-consumer`
 ```bash
-~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --zookeeper 10.0.1.41:2181 --topic cmd --property group.id=cmd-consumer
+~/kafka_2.11-0.9.0.1/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 10.0.1.42:32781 --zookeeper 10.0.1.42:2181 --topic cmd --consumer.config kafka-consumer.cfg
 ```
 In another session, publish to topic `cmd` of either cluster 
 ```bash
-~/kafka_2.11-0.9.0.1/bin/kafka-console-producer.sh --broker-list 10.0.1.41:32780 --topic cmd
+~/kafka_2.11-0.9.0.1/bin/kafka-console-producer.sh --zookeeper 10.0.1.41:32780 --topic cmd
 ```
 You should observe that the published messages are only consumed once by either consumer.
