@@ -38,5 +38,10 @@ sudo apt install docker-ce docker-ce-cli containerd.io
 ## Docker Swarm
 Initialize your Docker node as a Docker Swarm manager
 ```bash
-docker swarm init --advertise-addr 10.0.1.61
+sudo docker swarm init --advertise-addr 10.0.1.61
+```
+
+Check that the swarm is formed (You should only have 1 node in this case)
+```bash
+sudo docker node ls
 ```
