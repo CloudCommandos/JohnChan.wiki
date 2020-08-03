@@ -1,3 +1,6 @@
+## Assumptions
+* You have one Ubuntu 18.04 node with IP 10.0.1.61/24
+
 ## Install Docker
 ```bash
 sudo apt update
@@ -30,4 +33,10 @@ sudo apt update
 
 ```bash
 sudo apt install docker-ce docker-ce-cli containerd.io
+```
+
+## Docker Swarm
+Initialize your Docker node as a Docker Swarm manager
+```bash
+docker swarm init --advertise-addr 10.0.1.61
 ```
