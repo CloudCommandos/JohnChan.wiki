@@ -1,3 +1,6 @@
+## Introduction
+Docker Swarm is a container orchestrator that is native to Docker. The purpose of this guide is to test out the load-balancing feature of Docker Swarm for replicated containers. Without Docker Swarm, each container of the same service will need to be specifically configured with unique ports, and a load-balancer will be required to round-robin traffic among them. 
+
 ## Assumptions
 * You have one Ubuntu 18.04 node with IP 10.0.1.61/24
 
@@ -159,8 +162,21 @@ networks:
 volumes:
   db-data:
 ```
+This configuration is modified from Docker Compose's official website. Some options are not relevant to our setup but are retained to show you some available configurations. E.g. the placement constraint is not necessary for this guide since we only have one Docker Swarm node.
+
 
 Deploy the Docker Stack
 ```bash
 docker stack deploy --compose-file docker-stack.yml your_stack_name
 ```
+
+Open your browser and visit these urls:
+```yaml
+# Voting page
+http://localhost:5000
+
+# Result page
+http://localhost:5001
+```
+
+The Voting page is served by replicated containers. By Refreshing the page you can see the changing container ID on the page. The HTTP request is received by our Docker Swarm node at port 5000 and subsequently passed to a voting page container in round-robin fashion.
