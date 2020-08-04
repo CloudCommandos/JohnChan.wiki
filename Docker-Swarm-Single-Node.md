@@ -167,7 +167,7 @@ This configuration is modified from Docker Compose's official website. Some opti
 
 Deploy the Docker Stack
 ```bash
-docker stack deploy --compose-file docker-stack.yml your_stack_name
+sudo docker stack deploy --compose-file docker-stack.yml your_stack_name
 ```
 
 Open your browser and visit these urls:
