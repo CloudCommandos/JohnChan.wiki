@@ -1,0 +1,1 @@
+https://releases.ubuntu.com/18.04/ubuntu-18.04.4-live-server-amd64.iso
