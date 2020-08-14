@@ -1,3 +1,6 @@
+## Introduction
+Docker Registry allows you to store your Docker container images in your private nodes for security or to support offline Docker instances. In this guide we will set up a containerized Docker Registry hosted by a single node Docker Swarm instance.
+
 ## Assumptions
 * Your private Docker Registry will run on an Ubuntu 18.04 server with IP 192.168.3.12
 
