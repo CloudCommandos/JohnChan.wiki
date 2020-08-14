@@ -1,9 +1,48 @@
 ## Assumptions
 * Your private Docker Registry will run on an Ubuntu 18.04 server with IP 192.168.3.12
 
-## Install Docker
+## Install Docker and Run in Swarm Mode
 ```bash
+sudo apt update
+```
 
+```bash
+sudo apt install \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
+```
+
+```bash
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+```
+
+For x86_64 / amd64 systems, add docker package repository
+```bash
+sudo add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
+```
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install docker-ce docker-ce-cli containerd.io
+```
+
+Initialize your Docker node as a Docker Swarm manager
+```bash
+sudo docker swarm init --advertise-addr 192.168.3.12
+```
+
+Check that the swarm is formed (You should only have 1 node in this case)
+```bash
+sudo docker node ls
 ```
 
 ## Set Up Docker Registry
@@ -46,4 +85,66 @@ nano /etc/docker/daemon.json
 { "insecure-registries" : ["192.168.3.12:5443"] }
 ```
 
-Create Docker Stack
+Create Docker Stack YAML
+```bash
+cd /opt/dockerswarm/registry
+nano docker-stack.yml
+```
+```yaml
+version: "3.8"
+services:
+
+  redis:
+    image: registry:2
+    ports:
+      - "5443:443"
+    volumes:
+      - registry-data:/var/lib/registry
+      - ./certs:/certs
+    environment:
+      - REGISTRY_HTTP_ADDR=0.0.0.0:443
+      - REGISTRY_HTTP_TLS_CERTIFICATE=/certs/registry.crt
+      - REGISTRY_HTTP_TLS_KEY=/certs/registry.key
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+volumes:
+  registry-data:
+```
+
+Deploy the Docker Registry
+```bash
+docker stack deploy --compose-file docker-stack.yml registry
+```
+
+## Test the Registry
+```bash
+docker pull hello-world:latest
+```
+
+Check that you have the `hello-world:latest` image
+```bash
+docker images
+```
+
+Tag the image with repository as your private registry
+```bash
+docker tag hello-world:latest 192.168.3.12:5443/my-hello
+```
+
+Push it to your private registry
+```bash
+docker push 192.168.3.12:5443/my-hello
+```
+
+Delete the image
+```bash
+docker delete 192.168.3.12:5443/my-hello
+```
+
+Pull the image from your private registry
+```bash
+docker pull 192.168.3.12:5443/my-hello
+```
