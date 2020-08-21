@@ -95,7 +95,7 @@ Create Docker config to trust private registry
 nano /etc/docker/daemon.json
 ```
 ```yaml
-{ "insecure-registries" : ["registry.4gms.com:5443"] }
+{ "insecure-registries" : ["registry.4gms.com:5443"], "allow-nondistributable-artifacts": ["registry.4gms.com:5443"] }
 ```
 
 Create Docker Stack YAML
