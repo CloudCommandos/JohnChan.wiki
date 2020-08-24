@@ -203,7 +203,7 @@ List All Topics of a Cluster
 ```
 Get Topic Information for Cluster
 ```bash
-~/kafka_2.13-2.5.0/bin/kafka-topics.sh --describe --zookeeper 10.0.1.41:2181 --topic test_event
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --describe --zookeeper 10.0.1.41:2181 --topic test-event
 ```
 Get Group Offset Information for Cluster
 ```bash
