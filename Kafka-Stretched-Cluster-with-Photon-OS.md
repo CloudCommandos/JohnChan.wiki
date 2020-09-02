@@ -93,6 +93,7 @@ services:
       - KAFKA_DEFAULT_REPLICATION_FACTOR=3
       - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_DELETE_TOPIC_ENABLE=true
+      - KAFKA_BROKER_RACK=rack1
     deploy:
       replicas: 1
       restart_policy:
@@ -155,6 +156,7 @@ services:
       - KAFKA_DEFAULT_REPLICATION_FACTOR=3
       - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_DELETE_TOPIC_ENABLE=true
+      - KAFKA_BROKER_RACK=rack2
     deploy:
       replicas: 1
       restart_policy:
@@ -217,6 +219,7 @@ services:
       - KAFKA_DEFAULT_REPLICATION_FACTOR=3
       - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_DELETE_TOPIC_ENABLE=true
+      - KAFKA_BROKER_RACK=rack3
     deploy:
       replicas: 1
       restart_policy:
