@@ -1,4 +1,3 @@
-
 ## Introduction
 For this guide we will set up a cross-node Kafka cluster on 3 Photon VMs, each running single-node Docker Swarm. On each VM we will have 1 zookeeper and 1 kafka broker containers. This is just for development purposes, therefore TLS setup is not configured.
 
