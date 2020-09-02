@@ -13,10 +13,6 @@ For this guide we will set up a cross-node Kafka cluster on 3 Photon VMs, each r
 tdnf update
 # so that you can copy and paste into files
 tdnf install nano
-# we will need to untar kafka binary files for testing
-tdnf install tar
-# the kafka binaries will need Java in order to run
-tdnf install openjre8
 # for debugging zookeeper
 tdnf install netcat
 ```
@@ -271,15 +267,25 @@ echo srvr | nc 192.168.3.153 2181
 ```
 
 ## Test Kafka Brokers
-Download Kafka binaries into all your VMs.
+Download Kafka binaries into each of your VMs (or other servers/VMs that you have).
 ```bash
 cd ~
 wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
 tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
+Install dependencies
+```bash
+# we will need to untar kafka binaries tar file
+tdnf install tar
+# the kafka binaries will need Java in order to run
+tdnf install openjre8
+```
+
+For the following tests, it should not matter which VM you are subscribing to and where you are subscribing from. You just need to be able to access the VMs through the network.
+
 ### Event (Topic)
-You can create a topic
+Optional: Create a topic manually
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 192.168.3.151:2181 --replication-factor 2 --partitions 3 --topic test-event
 ```
@@ -295,4 +301,21 @@ On VM3, start a producer connection and test with any message. The subscribed co
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 192.168.3.153:2181 --topic test-event
 ```
-It should not matter which VM you are subscribing to and where you are subscribing from. You just need to be able to access the VMs through the network.
+
+### Command (Queue)
+Optional: Create a topic manually
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-topics.sh --create --zookeeper 192.168.3.151:2181 --replication-factor 2 --partitions 3 --topic test-cmd
+```
+On VM1, start a consumer subscription to topic `test-cmd` with group id `consumer-grp1`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 192.168.3.151:9091 --topic test-cmd --group consumer-grp1
+```
+On VM2, start a consumer subscription to topic `test-cmd` with group id `consumer-grp1`
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-consumer.sh --property print.timestamp=true --bootstrap-server 192.168.3.152:9091 --topic test-cmd --group consumer-grp1
+```
+On VM3, start a producer connection and test with any message. Only one subscribed consumer should receive each message.
+```bash
+~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 192.168.3.153:9091 --topic test-cmd
+```
