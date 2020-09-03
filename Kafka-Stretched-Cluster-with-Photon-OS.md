@@ -34,7 +34,7 @@ nano /etc/docker/daemon.json
 { "insecure-registries" : ["yourprivateregistry.com:5443"], "allow-nondistributable-artifacts": ["yourprivateregistry.com:5443"] }
 ```
 
-Restart Docker Service
+Restart Docker Service to apply changes in `daemon.json`
 ```bash
 systemctl restart docker
 ```
