@@ -18,10 +18,12 @@ tdnf install netcat
 
 ## Enable Docker
 Photon OS minimal already comes with Docker installed.
-Enable Docker
+Enable and start Docker
 ```bash
 systemctl enable docker
+systemctl start docker
 ```
+
 Optional: If you are using your own private image registry, you will need to edit `daemon.json` accordingly.
 `insecure-registries` is for allowing docker to connect to your private registry.
 `allow-nondistributable-artifacts` is for allowing docker to push/pull nondistributable image layers (such as official Microsoft base images) to/from your private registry.
@@ -32,9 +34,9 @@ nano /etc/docker/daemon.json
 { "insecure-registries" : ["yourprivateregistry.com:5443"], "allow-nondistributable-artifacts": ["yourprivateregistry.com:5443"] }
 ```
 
-Start Docker Service
+Restart Docker Service
 ```bash
-systemctl start docker
+systemctl restart docker
 ```
 
 Create your project folder
