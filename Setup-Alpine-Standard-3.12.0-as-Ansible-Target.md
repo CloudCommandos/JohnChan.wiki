@@ -40,9 +40,9 @@ Add Repositories
 vi /etc/apk/repositories
 ```
 ```yaml
-http://dl-3.alpinelinux.org/alpine/v2.6/main
-https://dl-3.alpinelinux.org/alpine/v2.6/main
-ftp://dl-3.alpinelinux.org/alpine/v2.6/main
+http://dl-3.alpinelinux.org/alpine/v3.12/main
+https://dl-3.alpinelinux.org/alpine/v3.12/main
+ftp://dl-3.alpinelinux.org/alpine/v3.12/main
 ```
 
 Install ssh
