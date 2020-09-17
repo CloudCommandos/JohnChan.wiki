@@ -1,5 +1,10 @@
 Default login is root without password.
 
+Go through setup, https://wiki.alpinelinux.org/wiki/Alpine_Install:_from_a_disc_to_a_any_computer_single_only_boot
+```bash
+setup-alpine
+```
+
 Change hostname
 ```bash
 vi /etc/hostname
