@@ -71,3 +71,13 @@ Install Python3
 ```bash
 apk add python3
 ```
+
+Add Sudoer User
+```bash
+echo '%wheel ALL=(ALL) ALL' > /etc/sudoers.d/wheel
+
+adduser devops wheel
+# or
+adduser devops
+addgroup devops wheel
+```
