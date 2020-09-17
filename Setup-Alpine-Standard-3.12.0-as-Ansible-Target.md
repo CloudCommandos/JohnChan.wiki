@@ -41,15 +41,33 @@ vi /etc/apk/repositories
 ```
 ```yaml
 http://dl-3.alpinelinux.org/alpine/v3.12/main
-https://dl-3.alpinelinux.org/alpine/v3.12/main
-ftp://dl-3.alpinelinux.org/alpine/v3.12/main
+```
+
+Update apk cache
+```bash
+apk update
+```
+
+Install sudo
+```bash
+apk add sudo
 ```
 
 Install ssh
 ```bash
-apk update
 apk add openssh
 rc-update add sshd
 /etc/init.d/sshd start
 ```
 
+Install Docker
+```bash
+apk add docker
+rc-update add docker boot
+service docker start
+```
+
+Install Python3
+```bash
+apk add python3
+```
