@@ -35,6 +35,16 @@ Restart Networking
 service networking restart
 ```
 
+Add Repositories
+```bash
+vi /etc/apk/repositories
+```
+```yaml
+http://dl-3.alpinelinux.org/alpine/v2.6/main
+https://dl-3.alpinelinux.org/alpine/v2.6/main
+ftp://dl-3.alpinelinux.org/alpine/v2.6/main
+```
+
 Install ssh
 ```bash
 apk update
