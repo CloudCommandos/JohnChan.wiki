@@ -41,6 +41,7 @@ vi /etc/apk/repositories
 ```
 ```yaml
 http://dl-3.alpinelinux.org/alpine/v3.12/main
+http://dl-3.alpinelinux.org/alpine/v3.12/community
 ```
 
 Update apk cache
