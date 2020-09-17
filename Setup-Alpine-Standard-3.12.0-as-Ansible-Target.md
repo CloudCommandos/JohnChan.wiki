@@ -39,5 +39,7 @@ Install ssh
 ```bash
 apk update
 apk add openssh
+rc-update add sshd
+/etc/init.d/sshd start
 ```
 
