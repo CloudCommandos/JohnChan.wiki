@@ -34,3 +34,10 @@ Restart Networking
 ```bash
 service networking restart
 ```
+
+Install ssh
+```bash
+apk update
+apk add openssh
+```
+
