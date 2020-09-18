@@ -80,9 +80,9 @@ adduser devops
 addgroup devops wheel
 ```
 
-Install Docker
+Install Docker and Docker-Compose
 ```bash
-apk add docker
+apk add docker docker-compose
 rc-update add docker boot
 service docker start
 
