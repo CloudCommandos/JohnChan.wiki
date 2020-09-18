@@ -80,6 +80,11 @@ adduser devops
 addgroup devops wheel
 ```
 
+Install Python3
+```bash
+apk add python3
+```
+
 Install Docker and Docker-Compose
 ```bash
 apk add docker docker-compose
@@ -88,9 +93,4 @@ service docker start
 
 # Add your user(s) to docker group if applicable
 addgroup devops docker
-```
-
-Install Python3
-```bash
-apk add python3
 ```
