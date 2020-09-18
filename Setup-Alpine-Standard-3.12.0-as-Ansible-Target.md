@@ -49,6 +49,16 @@ http://dl-3.alpinelinux.org/alpine/v3.12/main
 http://dl-3.alpinelinux.org/alpine/v3.12/community
 ```
 
+Install openssh
+```bash
+apk add openssh
+rc-update add sshd
+/etc/init.d/sshd start
+```
+
+The above steps will be covered within the `setup-alpine` process
+---------
+
 Update apk cache
 ```bash
 apk update
@@ -59,25 +69,6 @@ Install sudo
 apk add sudo
 ```
 
-Install ssh
-```bash
-apk add openssh
-rc-update add sshd
-/etc/init.d/sshd start
-```
-
-Install Docker
-```bash
-apk add docker
-rc-update add docker boot
-service docker start
-```
-
-Install Python3
-```bash
-apk add python3
-```
-
 Add Sudoer User
 ```bash
 echo '%wheel ALL=(ALL) ALL' > /etc/sudoers.d/wheel
@@ -86,4 +77,19 @@ adduser devops wheel
 # or
 adduser devops
 addgroup devops wheel
+```
+
+Install Docker
+```bash
+apk add docker
+rc-update add docker boot
+service docker start
+
+# Add your user(s) to docker group if applicable
+addgroup devops docker
+```
+
+Install Python3
+```bash
+apk add python3
 ```
