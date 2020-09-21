@@ -92,52 +92,42 @@ EXAMPLES = '''
 - tdnf:
     name: foo
     update_cache: yes
-
 # Update repositories and install "foo" and "bar" packages
 - tdnf:
     name: foo,bar
     update_cache: yes
-
 # Remove "foo" package
 - tdnf:
     name: foo
     state: absent
-
 # Remove "foo" and "bar" packages
 - tdnf:
     name: foo,bar
     state: absent
-
 # Install the package "foo"
 - tdnf:
     name: foo
     state: present
-
 # Install the packages "foo" and "bar"
 - tdnf:
     name: foo,bar
     state: present
-
 # Update repositories and update package "foo" to latest version
 - tdnf:
     name: foo
     state: latest
     update_cache: yes
-
 # Update repositories and update packages "foo" and "bar" to latest versions
 - tdnf:
     name: foo,bar
     state: latest
     update_cache: yes
-
 # Update all installed packages to the latest versions
 - tdnf:
     upgrade: yes
-
 # Update repositories as a separate step
 - tdnf:
     update_cache: yes
-
 '''
 
 import re
@@ -176,7 +166,12 @@ def upgrade_packages(
     rc, stdout, stderr = module.run_command(cmd, check_rc=False)
     if rc != 0:
         module.fail_json(msg="failed to upgrade packages", stdout=stdout, stderr=stderr)
-    module.exit_json(changed=True, msg="upgraded packages", stdout=stdout, stderr=stderr)
+    was_changed = True
+    end_message = "%s package(s) upgraded"
+    if 'Nothing to do' in stderr:
+        was_changed = False
+        end_message = "%s packages(s) already at latest"
+    module.exit_json(changed=was_changed, msg=end_message, stdout=stdout, stderr=stderr)
 
 
 def install_packages(
@@ -209,7 +204,12 @@ def install_packages(
     rc, stdout, stderr = module.run_command(cmd, check_rc=False)
     if rc != 0:
         module.fail_json(msg="failed to install %s" % (packages), stdout=stdout, stderr=stderr)
-    module.exit_json(changed=True, msg="installed %s package(s)" % (packages), stdout=stdout, stderr=stderr)
+    was_changed = True
+    end_message = "installed %s package(s)"
+    if 'Nothing to do' in stderr:
+        was_changed = False
+        end_message = "%s packages(s) already installed"
+    module.exit_json(changed=was_changed, msg=end_message % (packages), stdout=stdout, stderr=stderr)
 
 
 def remove_packages(module, pkglist):
@@ -221,6 +221,8 @@ def remove_packages(module, pkglist):
     module.exit_json(changed=True, msg="removed %s package(s)" % (packages), stdout=stdout, stderr=stderr)
 
 def convert_to_list(input_list):
+    if input_list is None:
+      input_list = []
     flat_list1 = [item for sublist in input_list for item in sublist if isinstance(sublist,list)]
     flat_list2 = [item for item in input_list if not isinstance(item,list)]
     return flat_list1 + flat_list2
