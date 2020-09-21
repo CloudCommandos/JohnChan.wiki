@@ -1,4 +1,4 @@
-Create `tdnf.py` at `ansible-2.7.6/lib/ansible/modules/packaging/os/tdnf.py`
+Create `tdnf.py` at `ansible-2.7.6/lib/ansible/modules/packaging/os/tdnf.py`  
 tdnf.py
 ```python
 #!/usr/bin/python
@@ -298,4 +298,13 @@ def main():
 
 if __name__ == '__main__':
     main()
+```
+
+Then compile the python script
+```bash
+python
+```
+```python
+import py_compile
+py_compile.compile('tdnf.py')
 ```
