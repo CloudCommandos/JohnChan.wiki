@@ -1,4 +1,4 @@
-Create `tdnf.py` at `ansible-2.7.6/lib/ansible/modules/packaging/os/tdnf.py`  
+Create `tdnf.py` at `/usr/lib/python2.7/site-packages/ansible/modules/packaging/os/tdnf.py`  
 tdnf.py
 ```python
 #!/usr/bin/python
