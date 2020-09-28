@@ -1,10 +1,21 @@
 Photon3.0 Minimal
 
 
-`/etc/security/limits.conf`
+insert into `/etc/sysctl.conf`
+```bash
+vi /etc/sysctl.conf
+```
 ```yaml
 # ...
-# allow user 'elasticsearch' mlockall
-elasticsearch soft memlock unlimited
-elasticsearch hard memlock unlimited
+vm.max_map_count=262144
 ```
+
+Edit containerd.service
+```bash
+systemctl edit containerd.service
+```
+```yaml
+[Service]
+LimitMEMLOCK=infinity
+```
+
