@@ -4,7 +4,7 @@ Photon3.0 Minimal
 * You are running Photon3.0 Minimal
 * You are running Docker in Swarm mode
 
-#
+# Setup
 Insert into `/etc/sysctl.conf`
 ```bash
 vi /etc/sysctl.conf
@@ -364,4 +364,32 @@ chmod 600 elastic_pass
 ```
 
 # Operation
+```bash
 cd /opt/docker/elasticsearch-kibana
+```
+
+Run `before_up.sh` to create SSL certificates inside specified Docker volume
+```bash
+./before_up.sh
+```
+
+Run `up.sh` to interpret docker-compose.yaml with Docker Swarm compatibility to insert .env variable values before deploying the stack
+```bash
+./up.sh
+```
+
+Run `after_up.sh` to set the password of Kibana to connect to Elasticsearch using Docker Secret
+```bash
+./after_up.sh
+```
+
+You can visit Kibana's web platform via `https://192.168.3.157:5601`.
+```yaml
+username: elastic
+password: YOUR_PASSWORD
+```
+
+Run `down.sh` to remove the stack
+```bash
+./down.sh
+```
