@@ -1,4 +1,5 @@
-Photon3.0 Minimal
+## Introduction
+This guide demonstrates how to set up a 3 node cluster of Elasticsearch and a Kibana instance in a single VM running Docker Swarm. 
 
 ## Assumptions
 * You are running Photon3.0 Minimal
