@@ -5,7 +5,7 @@ This guide demonstrates how to set up a 3 node cluster of Elasticsearch and a Ki
 * You are running Photon3.0 Minimal
 * You are running Docker in Swarm mode
 
-# Setup
+## Setup
 Insert into `/etc/sysctl.conf`
 ```bash
 vi /etc/sysctl.conf
@@ -374,7 +374,7 @@ YOUR_PASSWORD
 chmod 600 elastic_pass
 ```
 
-# Operation
+## Operation
 ```bash
 cd /opt/docker/elasticsearch-kibana
 ```
