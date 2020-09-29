@@ -115,7 +115,7 @@ instances:
 version: "3.8"
 services:
   es01:
-    image: registry.4gms.com:5443/elasticsearch:${VERSION}
+    image: yourprivateregistry/elasticsearch:${VERSION}
     environment:
       - node.name=es01
       - cluster.name=es-docker-cluster
@@ -164,7 +164,7 @@ services:
       retries: 5
 
   es02:
-    image: registry.4gms.com:5443/elasticsearch:${VERSION}
+    image: yourprivateregistry/elasticsearch:${VERSION}
     environment:
       - node.name=es02
       - cluster.name=es-docker-cluster
@@ -206,9 +206,14 @@ services:
       - 9202:9200
     networks:
       - elastic
+    healthcheck:
+      test: curl --cacert $CERTS_DIR/ca/ca.crt -s https://localhost:9200 >/dev/null; if [[ $$? == 52 ]]; then echo 0; else echo 1; fi
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   es03:
-    image: registry.4gms.com:5443/elasticsearch:${VERSION}
+    image: yourprivateregistry/elasticsearch:${VERSION}
     environment:
       - node.name=es03
       - cluster.name=es-docker-cluster
@@ -250,9 +255,14 @@ services:
       - 9203:9200
     networks:
       - elastic
+    healthcheck:
+      test: curl --cacert $CERTS_DIR/ca/ca.crt -s https://localhost:9200 >/dev/null; if [[ $$? == 52 ]]; then echo 0; else echo 1; fi
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   kib01:
-    image: registry.4gms.com:5443/kibana:${VERSION}
+    image: yourprivateregistry/kibana:${VERSION}
     ports:
       - 5601:5601
     environment:
