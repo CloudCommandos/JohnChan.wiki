@@ -110,7 +110,7 @@ instances:
       - localhost
 ```
 
-`docker-compose.yaml`
+`docker-compose.yaml` (Some properties are kept to be able to run with docker-compose)
 ```yaml
 version: "3.8"
 services:
