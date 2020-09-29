@@ -404,3 +404,6 @@ Run `down.sh` to remove the stack
 ```bash
 ./down.sh
 ```
+
+Useful Links  
+[Elasticsearch Docker Swarm discovery problems](https://discuss.elastic.co/t/docker-swarm-discovery-problems/219691)
