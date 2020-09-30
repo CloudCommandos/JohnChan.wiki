@@ -309,4 +309,5 @@ python
 ```python
 import py_compile
 py_compile.compile('tdnf.py')
+exit()
 ```
