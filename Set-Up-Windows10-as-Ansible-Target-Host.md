@@ -455,3 +455,15 @@ Else
 }
 Write-VerboseLog "PS Remoting has been successfully configured for Ansible."
 ```
+
+
+On Ansible 2.8 host
+Install python-pip
+```bash
+apt install python-pip
+```
+
+Install pywinrm with pip
+```bash
+pip install pywinrm
+```
