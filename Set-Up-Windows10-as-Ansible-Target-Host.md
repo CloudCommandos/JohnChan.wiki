@@ -492,3 +492,8 @@ ansible_winrm_cert_pem: /path/to/certificate/public/key.pem
 ansible_winrm_cert_key_pem: /path/to/certificate/private/key.pem
 ansible_winrm_transport: certificate
 ```
+
+Also include this host_vars to ignore server cert validation
+```yaml
+ansible_winrm_server_cert_validation: ignore
+```
