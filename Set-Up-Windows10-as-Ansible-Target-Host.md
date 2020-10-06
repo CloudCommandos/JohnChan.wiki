@@ -456,6 +456,15 @@ Else
 Write-VerboseLog "PS Remoting has been successfully configured for Ansible."
 ```
 
+To allow Basic authentication (username and password)
+```powershell
+Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value $true
+```
+
+To allow Certificate authentication
+```powershell
+Set-Item -Path WSMan:\localhost\Service\Auth\Certificate -Value $true
+```
 
 On Ansible 2.8 host
 Install python-pip
@@ -466,4 +475,20 @@ apt install python-pip
 Install pywinrm with pip
 ```bash
 pip install pywinrm
+```
+
+host_vars for Basic authentication
+```yaml
+ansible_user: LocalUsername
+ansible_password: Password
+ansible_connection: winrm
+ansible_winrm_transport: basic
+```
+
+host_vars for Certificate authentication
+```yaml
+ansible_connection: winrm
+ansible_winrm_cert_pem: /path/to/certificate/public/key.pem
+ansible_winrm_cert_key_pem: /path/to/certificate/private/key.pem
+ansible_winrm_transport: certificate
 ```
