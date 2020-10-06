@@ -1,3 +1,5 @@
+Execute this powershell script on Windows host  
+[source](https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1)
 ```powershell
 #Requires -Version 3.0
 
