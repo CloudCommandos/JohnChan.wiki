@@ -1,3 +1,23 @@
+Generate .pem certificate pair with OpenSSL
+```bash
+# Set the name of the local user that will have the key mapped to
+USERNAME="devops"
+
+cat > openssl.conf << EOL
+distinguished_name = req_distinguished_name
+[req_distinguished_name]
+[v3_req_client]
+extendedKeyUsage = clientAuth
+subjectAltName = otherName:1.3.6.1.4.1.311.20.2.3;UTF8:$USERNAME@localhost
+EOL
+
+export OPENSSL_CONF=openssl.conf
+openssl req -x509 -nodes -days 7300 -newkey rsa:2048 -out cert.pem -outform PEM -keyout cert_key.pem -subj "/CN=$USERNAME" -extensions v3_req_client
+rm openssl.conf
+```
+
+Copy cert.pem into Windows host at e.g. `C:\Users\devops\Desktop\cert.pem`
+
 Execute this powershell script on Windows host with adminstrator rights
 [source](https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1)
 ```powershell
@@ -456,12 +476,53 @@ Else
 Write-VerboseLog "PS Remoting has been successfully configured for Ansible."
 ```
 
-To allow Basic authentication (username and password)
+Run the following PowerShell script. Change `YOUR_USERNAME` and `YOUR_PASSWORD` accordingly.
 ```powershell
-Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value $true
+$cert = New-Object -TypeName System.Security.Cryptography.X509Certificates.X509Certificate2
+$cert.Import("C:\Users\devops\Desktop\cert.pem")
+
+$store_name = [System.Security.Cryptography.X509Certificates.StoreName]::Root
+$store_location = [System.Security.Cryptography.X509Certificates.StoreLocation]::LocalMachine
+$store = New-Object -TypeName System.Security.Cryptography.X509Certificates.X509Store -ArgumentList $store_name, $store_location
+$store.Open("MaxAllowed")
+$store.Add($cert)
+$store.Close()
+
+
+$cert = New-Object -TypeName System.Security.Cryptography.X509Certificates.X509Certificate2
+$cert.Import("C:\Users\devops\Desktop\cert.pem")
+
+$store_name = [System.Security.Cryptography.X509Certificates.StoreName]::TrustedPeople
+$store_location = [System.Security.Cryptography.X509Certificates.StoreLocation]::LocalMachine
+$store = New-Object -TypeName System.Security.Cryptography.X509Certificates.X509Store -ArgumentList $store_name, $store_location
+$store.Open("MaxAllowed")
+$store.Add($cert)
+$store.Close()
+
+
+$username = "YOUR_USERNAME"
+$password = ConvertTo-SecureString -String "YOUR_PASSWORD" -AsPlainText -Force
+$credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $username, $password
+
+# This is the issuer thumbprint which in the case of a self generated cert
+# is the public key thumbprint, additional logic may be required for other
+# scenarios
+$thumbprint = (Get-ChildItem -Path cert:\LocalMachine\root | Where-Object { $_.Subject -eq "CN=$username" }).Thumbprint
+
+New-Item -Path WSMan:\localhost\ClientCertificate `
+    -Subject "$username@localhost" `
+    -URI * `
+    -Issuer $thumbprint `
+    -Credential $credential `
+    -Force
 ```
 
-To allow Certificate authentication
+Remove cert.pem from Windows Host
+```powershell
+Remove-Item -Path "C:\Users\devops\Desktop\cert.pem"
+```
+
+Allow Certificate authentication
 ```powershell
 Set-Item -Path WSMan:\localhost\Service\Auth\Certificate -Value $true
 ```
@@ -477,19 +538,11 @@ Install pywinrm with pip
 pip install pywinrm
 ```
 
-host_vars for Basic authentication
-```yaml
-ansible_user: LocalUsername
-ansible_password: Password
-ansible_connection: winrm
-ansible_winrm_transport: basic
-```
-
 host_vars for Certificate authentication
 ```yaml
 ansible_connection: winrm
-ansible_winrm_cert_pem: /path/to/certificate/public/key.pem
-ansible_winrm_cert_key_pem: /path/to/certificate/private/key.pem
+ansible_winrm_cert_pem: /path/to/certificate/public/cert.pem
+ansible_winrm_cert_key_pem: /path/to/certificate/private/cert_key.pem
 ansible_winrm_transport: certificate
 ```
 
