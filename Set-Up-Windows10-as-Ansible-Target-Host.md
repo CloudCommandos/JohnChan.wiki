@@ -1,4 +1,4 @@
-Execute this powershell script on Windows host  
+Execute this powershell script on Windows host with adminstrator rights
 [source](https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1)
 ```powershell
 #Requires -Version 3.0
