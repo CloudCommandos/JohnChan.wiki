@@ -237,19 +237,6 @@ volumes:
   kafka-broker-data:
 ```
 
-Photon OS comes with strict iptables rules. You will need to allow ingress to ports manually with iptables on each VM.
-```bash
-iptables -I INPUT 4 -p tcp --dport 2181 -j ACCEPT
-iptables -I INPUT 4 -p tcp --dport 2888 -j ACCEPT
-iptables -I INPUT 4 -p tcp --dport 3888 -j ACCEPT
-iptables -I INPUT 4 -p tcp --dport 9091 -j ACCEPT
-```
-
-Persist iptables rules
-```bash
-iptables-save > /etc/systemd/scripts/ip4save
-```
-
 On each VM, initialize single-node Docker Swarms
 ```bash
 # change ip accordingly depending on which VM you are on
