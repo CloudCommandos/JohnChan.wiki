@@ -1,9 +1,10 @@
+`docker-stack.yaml`
 ```yaml
 version: '3.8'
 
 services:
   verdaccio:
-    image: registry.4gms.com:5443/verdaccio:4.8.1
+    image: verdaccio/verdaccio:4.8.1
     networks:
       - node-network
     environment:
@@ -21,4 +22,8 @@ volumes:
   verdaccio-storage:
   verdaccio-config:
   verdaccio-plugins:
+```
+
+```bash
+docker stack deploy --compose-file docker-stack.yaml verdaccio
 ```
