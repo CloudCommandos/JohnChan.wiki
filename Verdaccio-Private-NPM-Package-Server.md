@@ -1,27 +1,72 @@
+Create project folder
+```bash
+mkdir -p /opt/docker/verdaccio
+```
+
+Create folder for configs
+```bash
+mkdir -p /opt/docker/verdaccio/docker-reference/conf
+```
+
+Create config file `config.yaml`
+```bash
+nano /opt/docker/verdaccio/docker-reference/conf/config.yaml
+```
+```yaml
+version: '3.8'
+
+services:
+  verdaccio:
+    image: registry.4gms.com:5443/verdaccio:4.8.1
+    networks:
+      - node-network
+    environment:
+      - VERDACCIO_PORT=7080
+    ports:
+      - "7080:7080"
+    volumes:
+      - "./docker-reference/conf:/verdaccio/conf"
+      - "verdaccio-storage:/verdaccio/storage"
+      - "verdaccio-plugins:/verdaccio/plugins"
+
+networks:
+  node-network:
+
+volumes:
+  verdaccio-storage:
+  verdaccio-plugins:
+```
+
 `docker-stack.yaml`
 ```yaml
 version: '3.8'
 
 services:
   verdaccio:
-    image: verdaccio/verdaccio:4.8.1
+    image: registry.4gms.com:5443/verdaccio:4.8.1
     networks:
       - node-network
     environment:
-      - VERDACCIO_PORT=4873
+      - VERDACCIO_PORT=7080
     ports:
-      - "4873:4873"
+      - "7080:7080"
     volumes:
+      - "./docker-reference/conf:/verdaccio/conf"
       - "verdaccio-storage:/verdaccio/storage"
-      - "verdaccio-config:/verdaccio/conf"
       - "verdaccio-plugins:/verdaccio/plugins"
+
 networks:
   node-network:
 
 volumes:
   verdaccio-storage:
-  verdaccio-config:
   verdaccio-plugins:
+```
+
+Make sure that the config folder is accessible by user `verdaccio` or by anyone
+```bash
+chmod 755 /opt/docker/verdaccio/docker-reference/conf
+chmod 644 /opt/docker/verdaccio/docker-reference/conf/config.yaml
 ```
 
 ```bash
