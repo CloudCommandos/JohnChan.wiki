@@ -115,7 +115,7 @@ version: '3.8'
 
 services:
   verdaccio:
-    image: registry.4gms.com:5443/verdaccio:4.8.1
+    image: verdaccio/verdaccio:4.8.1
     networks:
       - node-network
     environment:
@@ -138,4 +138,10 @@ volumes:
 Deploy the stack
 ```bash
 docker stack deploy --compose-file docker-stack.yaml verdaccio
+```
+
+To use Verdaccio as the npm registry, run these commands on your npm client. Change URL accordingly.
+```bash
+npm config set registry http://192.168.3.150:7080
+npm install --verbose
 ```
