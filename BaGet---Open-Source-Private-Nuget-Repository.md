@@ -11,6 +11,7 @@ services:
     environment:
       - Mirror__Enabled=true
       - Mirror__PackageSource=https://api.nuget.org/v3/index.json
+#     - Mirror__PackageSource=https://nuget.cdn.azure.cn/v3/index.json
       - AllowPackageOverwrites=true
       - ApiKey=NUGET-SERVER-API-KEY
       - Storage__Type=FileSystem
