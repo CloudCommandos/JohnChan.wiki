@@ -1,4 +1,4 @@
-Run the following command to change the default shell to bash
+On your vCenter instance, run the following command to change the default shell to bash
 ```shell
 chsh -s /bin/bash
 ```
