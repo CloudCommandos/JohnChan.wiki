@@ -18,8 +18,8 @@ rm openssl.conf
 
 Copy cert.pem into Windows host at e.g. `C:\Users\devops\Desktop\cert.pem`
 
-Execute this powershell script on Windows host with adminstrator rights
-[source](https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1)
+Execute this powershell script on Windows host with adminstrator rights  
+[You can refer to this source](https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1)
 ```powershell
 #Requires -Version 3.0
 
