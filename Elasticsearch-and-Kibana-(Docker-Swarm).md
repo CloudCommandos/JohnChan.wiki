@@ -307,7 +307,7 @@ networks:
   elastic:
 ```
 
-`before_up.sh`
+`before_up.sh`:
 ```bash
 #!/bin/bash
 
@@ -315,7 +315,7 @@ networks:
 docker-compose -f create-certs.yaml run --rm create_certs
 ```
 
-`up.sh` (your deployment name is assumed to be `es`, change accordingly)
+`up.sh` (your deployment name is assumed to be `es`, change accordingly):
 ```bash
 #!/bin/bash
 
@@ -323,7 +323,7 @@ docker-compose -f create-certs.yaml run --rm create_certs
 docker stack deploy -c <(docker-compose -f docker-compose.yaml config) es
 ```
 
-`after_up.sh`
+`after_up.sh`:
 ```bash
 #!/bin/bash
 
@@ -348,7 +348,7 @@ docker rm $(docker ps -aq) > /dev/null 2>&1
 echo "Done"
 ```
 
-`down.sh`
+`down.sh`:
 ```bash
 #!/bin/bash
 
