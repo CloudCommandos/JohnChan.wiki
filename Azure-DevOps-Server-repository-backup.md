@@ -73,7 +73,7 @@ done
 # Copy/Merge latest folder into timestamped folder
 echo -e "\nSyncing from latest to timestamped folder"
 mkdir -p "${curdir}/${backup_to}/${timenow}"
-rsync -pavW --progress --delete "${curdir}/${backup_to}/latest/*" "${curdir}/${backup_to}/${timenow}
+rsync -pavW --progress --delete "${curdir}/${backup_to}/latest/*" "${curdir}/${backup_to}/${timenow}"
 
 echo -e "\nRetain up to ${num_retain} backups"
 cd "${curdir}"
