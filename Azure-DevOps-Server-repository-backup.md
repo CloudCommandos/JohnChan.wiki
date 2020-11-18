@@ -10,15 +10,15 @@ devops_server_username="<Your DevOps Server user account name>"
 devops_server_user_apikey="<Get from DevOps Server user account>"
 backup_to="./backup_root_folder_name"
 
-## number of latest backup folders to retain
+## number of latest backup folders to retain (does not include 'latest' folder)
 num_retain=3
 
 ## Declare collections in which repositories need backup
-collections=( collection1 collection2 collection3 )
+collections=( CAD CAP8 GIS Others RMS )
 
 curdir=$(pwd)
 timenow=$(date '+%Y-%m-%d')
-echo -e "- Folder name will be ${timenow}"
+echo -e "Folder name will be ${timenow}"
 for collection_name in ${collections[@]}; do
   # Get list of projects
   echo -e "\n- Getting all projects in collection ${collection_name}"
@@ -49,14 +49,14 @@ for collection_name in ${collections[@]}; do
           repository_name=${repository_name%\"}
           repository_name=${repository_name#\"}
           if [ "$sshUrl" != "" ]; then
-            mkdir -p "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}"
-            if [ ! -d "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}/${repository_name}/.git" ]; then
+            mkdir -p "${curdir}/${backup_to}/latest/${collection_name}/${project_name}"
+            if [ ! -d "${curdir}/${backup_to}/latest/${collection_name}/${project_name}/${repository_name}/.git" ]; then
               echo -e "--- Cloning repository ${repository_name}"
-              cd "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}"
+              cd "${curdir}/${backup_to}/latest/${collection_name}/${project_name}"
               git clone $sshUrl "${repository_name}"
             else
               echo -e "--- Pulling repository ${repository_name}"
-              cd "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}/${repository_name}"
+              cd "${curdir}/${backup_to}/latest/${collection_name}/${project_name}/${repository_name}"
               git pull $sshUrl
             fi
           fi
@@ -70,15 +70,23 @@ for collection_name in ${collections[@]}; do
   fi
 done
 
-echo -e "\n---- Retain up to ${num_retain} backups"
+# Copy/Merge latest folder into timestamped folder
+echo -e "\nSyncing from latest to timestamped folder"
+mkdir -p "${curdir}/${backup_to}/${timenow}"
+rsync -pavW --progress --delete "${curdir}/${backup_to}/latest/*" "${curdir}/${backup_to}/${timenow}
+
+echo -e "\nRetain up to ${num_retain} backups"
 cd "${curdir}"
 folders=( $(ls "$backup_to") )
+# Remove 'latest' folder from selection
+folders=( "${folders[@]/latest}" )
 # sort in descending order
 IFS=$'\n' sorted_folders=($(sort -r <<<"${folders[*]}")); unset IFS
 # retain specified number of backups
 cd "${curdir}/${backup_to}"
 for i in ${!sorted_folders[@]}; do
   if (( $i >= $num_retain )); then
+    echo -e "- Removing ${sorted_folders[$i]}"
     rm -rf "${sorted_folders[$i]}"
   fi
 done
