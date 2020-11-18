@@ -17,14 +17,15 @@ num_retain=3
 collections=( collection1 collection2 collection3 )
 
 curdir=$(pwd)
-timenow=$(date '+%Y-%m-%d_%H:%M:%S')
+timenow=$(date '+%Y-%m-%d')
+echo -e "- Folder name will be ${timenow}"
 for collection_name in ${collections[@]}; do
   # Get list of projects
   echo -e "\n- Getting all projects in collection ${collection_name}"
   collection_name=${collection_name// /%20}
   collection_name=${collection_name%\"}
   collection_name=${collection_name#\"}
-  projects_query=$(curl -s -u ${devops_server_username}:${devops_server_user_apikey} ${devops_server_url}/${collection_name}/_apis/projects?api-version=5.1)
+  projects_query=$(curl -s -u ${devops_server_username}:${devops_server_user_apikey} "${devops_server_url}/${collection_name}/_apis/projects?api-version=5.1")
 
   num_projects=$(echo $projects_query | jq ".value | length")
   if [ "$num_projects" != "" ]; then
@@ -36,18 +37,28 @@ for collection_name in ${collections[@]}; do
       project_name=${project_name// /%20}
       project_name=${project_name%\"}
       project_name=${project_name#\"}
-      repositories_query=$(curl -s -u ${devops_server_username}:${devops_server_user_apikey} ${devops_server_url}/${collection_name}/${project_name}/_apis/git/repositories?api-version=5.1)
+      repositories_query=$(curl -s -u ${devops_server_username}:${devops_server_user_apikey} "${devops_server_url}/${collection_name}/${project_name}/_apis/git/repositories?api-version=5.1")
 
       num_repositories=$(echo $repositories_query | jq ".value | length")
       if [ "$num_repositories" != "" ]; then
         echo -e "-- Project ${project_name} has ${num_repositories} repositories"
         for (( idx2=0; idx2<$num_repositories; idx2++ )); do
           sshUrl=$(echo $repositories_query | jq -r ".value[$idx2].sshUrl")
-          echo -e $sshUrl
+          repository_name=$(echo $repositories_query | jq -r ".value[$idx2].name")
+          repository_name=${repository_name// /%20}
+          repository_name=${repository_name%\"}
+          repository_name=${repository_name#\"}
           if [ "$sshUrl" != "" ]; then
-            mkdir -p ${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}
-            cd ${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}
-            git clone $sshUrl
+            mkdir -p "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}"
+            if [ ! -d "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}/${repository_name}/.git" ]; then
+              echo -e "--- Cloning repository ${repository_name}"
+              cd "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}"
+              git clone $sshUrl "${repository_name}"
+            else
+              echo -e "--- Pulling repository ${repository_name}"
+              cd "${curdir}/${backup_to}/${timenow}/${collection_name}/${project_name}/${repository_name}"
+              git pull $sshUrl
+            fi
           fi
         done
       else
@@ -59,16 +70,16 @@ for collection_name in ${collections[@]}; do
   fi
 done
 
-echo -e "\n--- Retain up to ${num_retain} backups"
-cd ${curdir}
-folders=( $(ls $backup_to) )
+echo -e "\n---- Retain up to ${num_retain} backups"
+cd "${curdir}"
+folders=( $(ls "$backup_to") )
 # sort in descending order
 IFS=$'\n' sorted_folders=($(sort -r <<<"${folders[*]}")); unset IFS
 # retain specified number of backups
-cd ${curdir}/${backup_to}
+cd "${curdir}/${backup_to}"
 for i in ${!sorted_folders[@]}; do
   if (( $i >= $num_retain )); then
-    rm -rf ${sorted_folders[$i]}
+    rm -rf "${sorted_folders[$i]}"
   fi
 done
 
