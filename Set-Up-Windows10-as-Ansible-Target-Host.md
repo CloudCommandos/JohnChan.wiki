@@ -1,5 +1,6 @@
 Generate .pem certificate pair with OpenSSL
 ```bash
+#!/bin/bash
 # Set the name of the local user that will have the key mapped to
 USERNAME="devops"
 
