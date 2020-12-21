@@ -19,3 +19,7 @@ Activate virtual environment
 source /opt/virtualenv/bin/activate
 ```
 
+Install Ansible inside virtual environment
+```bash
+pip3 install ansible
+```
