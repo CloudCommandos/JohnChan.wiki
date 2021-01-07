@@ -1,4 +1,5 @@
-Example docker-compose.yaml
+Example docker-compose.yaml  
+cadvisor is configured to use host network.
 ```yaml
 version: "3.8"
 services:
