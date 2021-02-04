@@ -338,7 +338,7 @@ path_to_secret="/run/secrets/elastic_password"
 # Ensure Kibana keystore
 echo "Ensuring Kibana Keystore ..."
 docker exec -it $(docker ps --filter name=${deployment_name}_${service_name}* -q) \
-    bash -c "if ! test -f "/usr/share/kibana/config/kibana.keystore"; then  kibana-keystore create; fi"
+    bash -c "if ! test -f '/usr/share/kibana/config/kibana.keystore'; then  kibana-keystore create; fi"
 
 # Set Kibana's Elasticsearch connection password from mounted Docker secret
 echo "Setting Elasticsearch connection password ..."
