@@ -343,7 +343,7 @@ docker exec -it $(docker ps --filter name=${deployment_name}_${service_name}* -q
 # Set Kibana's Elasticsearch connection password from mounted Docker secret
 echo "Setting Elasticsearch connection password ..."
 docker exec -it $(docker ps --filter name=${deployment_name}_${service_name}* -q) \
-    bash -c "cat $path_to_secret | kibana-keystore add elasticsearch.password -f" > /dev/null
+    bash -c "cat $path_to_secret | kibana-keystore add elasticsearch.password --stdin -s"
 
 # Restart container
 echo "Restarting Kibana container ..."
