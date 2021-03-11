@@ -65,6 +65,8 @@ Host x.x.x.x
     KexAlgorithms +diffie-hellman-group1-sha1
 ```
 
+Configure apt uplink servers to your private apt repositories (Same step in the online VM section).
+
 Install python3-pip and sshpass
 ```bash
 sudo apt update
