@@ -32,3 +32,14 @@ Generate the requirements.txt file
 ```bash
 sudo pipdeptree -fl --warn silence | grep -P '^[\w0-9\-=.]+' > requirements.txt
 ```
+
+
+## Setup Offline VM
+(Situational) You may need to add into ~/.ssh/config support for legacy algorithms for SSH
+```bash
+nano ~/.ssh/config
+```
+```yaml
+Host x.x.x.x
+    KexAlgorithms +diffie-hellman-group1-sha1
+```
