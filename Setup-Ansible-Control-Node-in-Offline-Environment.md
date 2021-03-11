@@ -74,7 +74,8 @@ sudo apt install python3-pip
 sudo apt install sshpass
 ```
 
-Install packages specified in requirements.txt offline using the packages in pip3_packages folder
+Transfer over all contents of pip3_packages folder and requirments.txt.
+Then install packages specified in requirements.txt offline using the packages in pip3_packages folder
 ```bash
 sudo pip3 install -r requirements.txt --no-index --find-links ./pip3_packages
 ```
