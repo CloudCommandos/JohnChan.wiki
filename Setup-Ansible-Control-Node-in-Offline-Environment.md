@@ -8,11 +8,19 @@ Install python3-pip
 ```bash
 sudo apt update
 sudo apt install python3-pip
+sudo apt install sshpass
 ```
 
 Install ansible via pip3
 ```bash
 sudo pip3 install ansible
+```
+
+(Situational) Install other packages that your ansible playbooks may need
+```bash
+sudo pip3 install pyopenssl
+sudo pip3 install pyvmomi
+sudo pip3 install pywinrm
 ```
 
 Install pipdeptree via pip3 (we will use this tool to get pip package dependency tree)
