@@ -1,10 +1,26 @@
 ## Assumptions
 * You will be running Ansible in an Ubuntu Focal VM.
+* You have private apt repositories
 
 ## Prepare Packages
 Start with an online VM that matches the specs of your target VM.
 
-Install python3-pip
+Configure apt uplink servers to your private apt repositories
+```bash
+sudo mv /etc/apt/sources.list /etc/apt/sources.list.bak
+sudo nano /etc/apt/sources.list
+```
+```yaml
+# This is just an example
+deb http://private_apt_domain.com:8081/repository/apt-proxy-ubuntu/ focal main restricted universe multiverse
+deb http://private_apt_domain.com:8081/repository/apt-proxy-ubuntu/ focal-updates main restricted universe multiverse
+deb http://private_apt_domain.com:8081/repository/apt-proxy-ubuntu/ focal-security main restricted universe multiverse
+deb http://private_apt_domain.com:8081/repository/apt-proxy-ubuntu/ focal-backports main restricted universe multiverse
+
+deb http://private_apt_domain.com:8081/repository/apt-hosted-ubuntu-focal/ focal main
+```
+
+Install python3-pip and sshpass
 ```bash
 sudo apt update
 sudo apt install python3-pip
@@ -33,6 +49,11 @@ Generate the requirements.txt file
 sudo pipdeptree -fl --warn silence | grep -P '^[\w0-9\-=.]+' > requirements.txt
 ```
 
+Download packages specified in requirements.txt and store in pip3_packages folder
+```bash
+sudo pip3 download -r requirements.txt -d ./pip3_packages
+```
+
 
 ## Setup Offline VM
 (Situational) You may need to add into ~/.ssh/config support for legacy algorithms for SSH
@@ -42,4 +63,16 @@ nano ~/.ssh/config
 ```yaml
 Host x.x.x.x
     KexAlgorithms +diffie-hellman-group1-sha1
+```
+
+Install python3-pip and sshpass
+```bash
+sudo apt update
+sudo apt install python3-pip
+sudo apt install sshpass
+```
+
+Install packages specified in requirements.txt offline using the packages in pip3_packages folder
+```bash
+sudo pip3 install -r requirements.txt --no-index --find-links ./pip3_packages
 ```
