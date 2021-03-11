@@ -28,3 +28,7 @@ Install pipdeptree via pip3 (we will use this tool to get pip package dependency
 sudo pip3 install pipdeptree
 ```
 
+Generate the requirements.txt file
+```bash
+sudo pipdeptree -fl --warn silence | grep -P '^[\w0-9\-=.]+' > requirements.txt
+```
