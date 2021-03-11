@@ -14,3 +14,9 @@ Install ansible via pip3
 ```bash
 sudo pip3 install ansible
 ```
+
+Install pipdeptree via pip3 (we will use this tool to get pip package dependency tree)
+```bash
+sudo pip3 install pipdeptree
+```
+
