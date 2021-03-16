@@ -29,29 +29,29 @@ sudo apt install sshpass
 
 Install ansible via pip3
 ```bash
-sudo pip3 install ansible
+pip3 install ansible
 ```
 
 (Situational) Install other packages that your ansible playbooks may need
 ```bash
-sudo pip3 install pyopenssl
-sudo pip3 install pyvmomi
-sudo pip3 install pywinrm
+pip3 install pyopenssl
+pip3 install pyvmomi
+pip3 install pywinrm
 ```
 
 Install pipdeptree via pip3 (we will use this tool to get pip package dependency tree)
 ```bash
-sudo pip3 install pipdeptree
+pip3 install pipdeptree
 ```
 
 Generate the requirements.txt file
 ```bash
-sudo pipdeptree -fl --warn silence | grep -P '^[\w0-9\-=.]+' > requirements.txt
+pipdeptree -fl --warn silence | grep -P '^[\w0-9\-=.]+' > requirements.txt
 ```
 
 Download packages specified in requirements.txt and store in pip3_packages folder
 ```bash
-sudo pip3 download -r requirements.txt -d ./pip3_packages
+pip3 download -r requirements.txt -d ./pip3_packages
 ```
 
 
