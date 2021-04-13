@@ -1,3 +1,56 @@
+## Basic Authentication
+On Windows target host
+```powershell
+winrm set winrm/config/client/auth '@{Basic="true"}'
+winrm set winrm/config/service '@{AllowUnencrypted="true"}'
+```
+
+On Ansible 2.8 host
+Install python-pip
+```bash
+apt install python-pip
+```
+
+Install pywinrm with pip
+```bash
+pip install pywinrm
+```
+
+host_vars for Certificate authentication
+```yaml
+ansible_user: your_windows_user
+ansible_password: your_windows_password
+ansible_connection: winrm
+ansible_port: 5985
+ansible_winrm_scheme: http
+ansible_winrm_transport: basic
+```
+
+## Certificate Authentication
+On Ansible 2.8 host
+Install python-pip
+```bash
+apt install python-pip
+```
+
+Install pywinrm with pip
+```bash
+pip install pywinrm
+```
+
+host_vars for Certificate authentication
+```yaml
+ansible_connection: winrm
+ansible_winrm_cert_pem: /path/to/certificate/public/cert.pem
+ansible_winrm_cert_key_pem: /path/to/certificate/private/cert_key.pem
+ansible_winrm_transport: certificate
+```
+
+Also include this host_vars to ignore server cert validation
+```yaml
+ansible_winrm_server_cert_validation: ignore
+```
+
 Generate .pem certificate pair with OpenSSL
 ```bash
 #!/bin/bash
@@ -526,28 +579,4 @@ Remove-Item -Path "C:\Users\devops\Desktop\cert.pem"
 Allow Certificate authentication
 ```powershell
 Set-Item -Path WSMan:\localhost\Service\Auth\Certificate -Value $true
-```
-
-On Ansible 2.8 host
-Install python-pip
-```bash
-apt install python-pip
-```
-
-Install pywinrm with pip
-```bash
-pip install pywinrm
-```
-
-host_vars for Certificate authentication
-```yaml
-ansible_connection: winrm
-ansible_winrm_cert_pem: /path/to/certificate/public/cert.pem
-ansible_winrm_cert_key_pem: /path/to/certificate/private/cert_key.pem
-ansible_winrm_transport: certificate
-```
-
-Also include this host_vars to ignore server cert validation
-```yaml
-ansible_winrm_server_cert_validation: ignore
 ```
