@@ -37,6 +37,7 @@ pip3 install ansible
 pip3 install pyopenssl
 pip3 install pyvmomi
 pip3 install pywinrm
+pip3 install jmespath
 ```
 
 Install pipdeptree via pip3 (we will use this tool to get pip package dependency tree)
