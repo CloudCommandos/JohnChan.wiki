@@ -43,6 +43,8 @@ host_vars for Certificate authentication
 ansible_connection: winrm
 ansible_winrm_cert_pem: /path/to/certificate/public/cert.pem
 ansible_winrm_cert_key_pem: /path/to/certificate/private/cert_key.pem
+ansible_port: 5986
+ansible_winrm_scheme: https
 ansible_winrm_transport: certificate
 ```
 
