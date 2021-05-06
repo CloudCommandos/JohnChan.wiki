@@ -580,3 +580,35 @@ Allow Certificate authentication
 ```powershell
 Set-Item -Path WSMan:\localhost\Service\Auth\Certificate -Value $true
 ```
+
+## CredSSP Authentication
+On Windows target host
+```powershell
+winrm set winrm/config/service/auth '@{CredSSP="true"}'
+```
+
+On Ansible 2.8 host
+Install python-pip
+```bash
+apt install python-pip
+```
+
+Install pywinrm with pip
+```bash
+pip install pywinrm
+```
+
+host_vars for Certificate authentication
+```yaml
+ansible_connection: winrm
+ansible_port: 5986
+ansible_user: user
+ansible_password: xxx
+ansible_winrm_transport: credssp
+ansible_winrm_scheme: https
+```
+
+Also include this host_vars to ignore server cert validation
+```yaml
+ansible_winrm_server_cert_validation: ignore
+```
