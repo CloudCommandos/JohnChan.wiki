@@ -266,7 +266,7 @@ echo srvr | nc 192.168.3.153 2181
 Download Kafka binaries into each of your VMs (or other servers/VMs that you have).
 ```bash
 cd ~
-wget https://apachemirror.sg.wuchna.com/kafka/2.5.0/kafka_2.13-2.5.0.tgz
+wget https://archive.apache.org/dist/kafka/2.5.0/kafka_2.13-2.5.0.tgz
 tar -zxvf kafka_2.13-2.5.0.tgz
 ```
 
