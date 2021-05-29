@@ -315,3 +315,26 @@ On VM3, start a producer connection and test with any message. Only one subscrib
 ```bash
 ~/kafka_2.13-2.5.0/bin/kafka-console-producer.sh --broker-list 192.168.3.153:9091 --topic test-cmd
 ```
+
+You can also execute into the kafka broker containers and run the in-built kafka binaries for testing
+```
+sudo docker exec -it <your_kafka_container_id> sh
+
+# To create a topic
+kafka-topics --create --topic test-topic --partitions 3 --replication-factor 2 --if-not-exists --bootstrap-server localhost:9091
+
+# To list all topics
+kafka-topics --list --bootstrap-server localhost:9091
+
+# To show topic partition and in-sync-replica arrangement
+kafka-topics --describe --topic test-topic --bootstrap-server localhost:9091
+
+# To produce messages
+kafka-console-producer --broker-list localhost:9091 --topic test-topic
+
+# To consume messages
+kafka-console-consumer --topic test-topic --group test-group --from-beginning --bootstrap-server localhost:9091
+
+# To get all partition offsets and topics of a specific consumer group
+kafka-consumer-groups --bootstrap-server localhost:9091 --group consumer-grp1 --describe
+```
