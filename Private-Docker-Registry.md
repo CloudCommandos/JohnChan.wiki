@@ -71,7 +71,7 @@ openssl req -x509 -sha256 -nodes -days 99999 -newkey rsa:2048 -subj '/O=rootca I
 Create self-signed cert (make sure that the IP SANs has the correct IP)
 ```bash
 openssl req -out registry.csr -newkey rsa:2048 -nodes -keyout registry.key -subj "/CN=registry/O=registry"
-openssl x509 -req -extfile <(printf "subjectAltName=IP:192.168.3.12,DNS:registry.4gms.com,DNS:registry.4gms.com:5443") -days 99999 -CA registry_ca.crt -CAkey registry_ca.key -set_serial 0 -in registry.csr -out registry.crt
+openssl x509 -req -extfile <(printf "subjectAltName=IP:192.168.3.12,DNS:your_registry.com,DNS:your_registry.com:5443") -days 99999 -CA registry_ca.crt -CAkey registry_ca.key -set_serial 0 -in registry.csr -out registry.crt
 openssl x509 -in registry.crt -text -noout
 ```
 
@@ -80,13 +80,13 @@ Move self-signed cert into certs folder
 mv registry.* /opt/dockerswarm/registry/certs
 ```
 
-Add `registry.4gms.com` into hosts file
+Add `your_registry.com` into hosts file
 ```bash
 nano /etc/hosts
 ```
 ```yaml
 ...
-192.168.3.12    registry.4gms.com
+192.168.3.12    your_registry.com
 ...
 ```
 
@@ -144,20 +144,20 @@ docker images
 
 Tag the image with repository as your private registry
 ```bash
-docker tag hello-world:latest registry.4gms.com:5443/my-hello
+docker tag hello-world:latest your_registry.com:5443/my-hello
 ```
 
 Push it to your private registry
 ```bash
-docker push registry.4gms.com:5443/my-hello
+docker push your_registry.com:5443/my-hello
 ```
 
 Delete the image
 ```bash
-docker delete registry.4gms.com:5443/my-hello
+docker delete your_registry.com:5443/my-hello
 ```
 
 Pull the image from your private registry
 ```bash
-docker pull registry.4gms.com:5443/my-hello
+docker pull your_registry.com:5443/my-hello
 ```
